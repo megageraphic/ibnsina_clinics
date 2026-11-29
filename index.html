@@ -90,6 +90,38 @@
             margin-bottom: 18px;
         }
 
+        .guardian-box {
+            display: none;
+            margin-top: 12px;
+            padding: 14px;
+            background-color: #FFF9FA;
+            border: 1.5px solid rgba(227, 6, 19, 0.25);
+            border-radius: 12px;
+            animation: fadeInBox 0.25s ease;
+        }
+
+        .guardian-box.visible {
+            display: block;
+        }
+
+        .guardian-box .form-group {
+            margin-bottom: 0;
+        }
+
+        .guardian-badge {
+            background-color: #FFF0F1;
+            color: var(--primary-red);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        @keyframes fadeInBox {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .label-with-badge {
             display: flex;
             align-items: center;
@@ -316,8 +348,8 @@
         <input type="hidden" id="day" name="day">
 
         <div class="form-group">
-            <label for="fullName">اسم المريض بالكامل:<span class="req">*</span></label>
-            <input type="text" id="fullName" name="fullName" required placeholder="أدخل الاسم ثلاثي أو رباعي">
+            <label for="fullName">اسم المريض بالكامل (رباعي):<span class="req">*</span></label>
+            <input type="text" id="fullName" name="fullName" required placeholder="أدخل الاسم رباعي (أربع كلمات على الأقل)">
         </div>
 
         <div class="row-split">
@@ -329,6 +361,16 @@
             <div class="form-group">
                 <label for="age">السن:<span class="req">*</span></label>
                 <input type="number" id="age" name="age" min="1" max="120" required placeholder="مثال: 35">
+            </div>
+        </div>
+
+        <div id="guardianSection" class="guardian-box">
+            <div class="form-group">
+                <div class="label-with-badge">
+                    <label for="guardianName">اسم ولي الأمر (رباعي):<span class="req">*</span></label>
+                    <span class="guardian-badge">مطلوب لمن هم 16 سنة أو أقل</span>
+                </div>
+                <input type="text" id="guardianName" name="guardianName" placeholder="أدخل اسم ولي الأمر رباعي (أربع كلمات على الأقل)">
             </div>
         </div>
 
@@ -555,6 +597,9 @@
     const arabicDaysMap = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
     const form = document.getElementById('bookingForm');
+    const ageInput = document.getElementById('age');
+    const guardianSection = document.getElementById('guardianSection');
+    const guardianNameInput = document.getElementById('guardianName');
     const clinicSelect = document.getElementById('clinic');
     const dayInput = document.getElementById('day');
     const doctorSelect = document.getElementById('doctor');
@@ -562,6 +607,36 @@
     const errorBox = document.getElementById('errorBox');
     const successBox = document.getElementById('successBox');
     const submitBtn = document.getElementById('submitBtn');
+
+    function isQuadName(nameStr) {
+        const parts = String(nameStr || '')
+            .trim()
+            .split(/\s+/)
+            .filter(word => word.length >= 2);
+        return parts.length >= 4;
+    }
+
+    function isMinorAge(ageVal) {
+        if (ageVal === '' || ageVal === null || ageVal === undefined) return false;
+        const num = Number(ageVal);
+        return !Number.isNaN(num) && num >= 1 && num <= 16;
+    }
+
+    function toggleGuardianField() {
+        const showGuardian = isMinorAge(ageInput.value.trim());
+        if (showGuardian) {
+            guardianSection.classList.add('visible');
+            guardianNameInput.required = true;
+        } else {
+            guardianSection.classList.remove('visible');
+            guardianNameInput.required = false;
+            guardianNameInput.value = '';
+            guardianNameInput.classList.remove('input-error');
+        }
+    }
+
+    ageInput.addEventListener('input', toggleGuardianField);
+    ageInput.addEventListener('change', toggleGuardianField);
 
     function getTodayArabicName() {
         return arabicDaysMap[new Date().getDay()];
@@ -951,19 +1026,22 @@
         const fullName = document.getElementById('fullName');
         const phone = document.getElementById('phone');
         const age = document.getElementById('age');
+        const guardianName = document.getElementById('guardianName');
         const insurance = document.getElementById('insurance');
         const notes = document.getElementById('notes');
         const todayName = dayInput.value || getTodayArabicName();
 
-        const requiredFields = [fullName, phone, age, clinicSelect, doctorSelect, timeSelect, insurance];
+        const requiredFields = [fullName, phone, age, guardianName, clinicSelect, doctorSelect, timeSelect, insurance];
         requiredFields.forEach(el => el.classList.remove('input-error'));
         errorBox.style.display = 'none';
         successBox.style.display = 'none';
 
-        if (fullName.value.trim().length < 3) {
+        const needsGuardian = isMinorAge(age.value.trim());
+
+        if (!isQuadName(fullName.value)) {
             isValid = false;
             fullName.classList.add('input-error');
-            errorMessage = 'يرجى إدخال اسم المريض بالكامل بشكل صحيح.';
+            errorMessage = 'يرجى إدخال اسم المريض رباعي (أربع كلمات على الأقل).';
         } else if (!/^01[0125][0-9]{8}$/.test(phone.value.trim())) {
             isValid = false;
             phone.classList.add('input-error');
@@ -972,6 +1050,10 @@
             isValid = false;
             age.classList.add('input-error');
             errorMessage = 'يرجى إدخال السن بشكل صحيح.';
+        } else if (needsGuardian && !isQuadName(guardianName.value)) {
+            isValid = false;
+            guardianName.classList.add('input-error');
+            errorMessage = 'يرجى إدخال اسم ولي الأمر رباعي (أربع كلمات على الأقل) لأن السن 16 أو أقل.';
         } else if (clinicSelect.value === '') {
             isValid = false;
             clinicSelect.classList.add('input-error');
@@ -1030,8 +1112,14 @@
             return;
         }
 
+        const cleanGuardian = needsGuardian ? guardianName.value.trim().replace(/\s+/g, ' ') : '';
+        const cleanNotes = notes.value.trim();
+        const combinedNotes = cleanGuardian
+            ? `ولي الأمر: ${cleanGuardian}${cleanNotes ? ' | ' + cleanNotes : ''}`
+            : (cleanNotes || 'لا توجد ملاحظات');
+
         const payload = {
-            patient_name: fullName.value.trim(),
+            patient_name: fullName.value.trim().replace(/\s+/g, ' '),
             phone: phone.value.trim(),
             age: Number(age.value.trim()),
             clinic: clinicSelect.value,
@@ -1039,7 +1127,7 @@
             doctor_name: doctorSelect.value,
             appointment_time: timeSelect.value,
             insurance_type: insurance.value,
-            notes: notes.value.trim() || 'لا توجد ملاحظات'
+            notes: combinedNotes
         };
 
         const { error } = await supabaseClient
@@ -1062,6 +1150,7 @@
         successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
         form.reset();
+        toggleGuardianField();
         dayInput.value = getTodayArabicName();
         syncClinicSelectOptions('');
         resetDoctorAndTime();
@@ -1069,6 +1158,7 @@
     });
 
     (async function initPage() {
+        toggleGuardianField();
         syncClinicSelectOptions('');
         await syncSettingsFromSupabase();
         await refreshTodaySlotCounts();
