@@ -622,7 +622,7 @@
             <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
             <div class="brand-title">
                 <h1>لوحة متابعة الاستقبال والانتظار</h1>
-                <span>عيادات مستشفى ابن سينا التخصصية - العاشر من رمضان | مسح تلقائي الساعة 12:00 ص</span>
+                <span>عيادات مستشفى ابن سينا التخصصية - العاشر من رمضان | احتفاظ تلقائي بآخر 3 أيام وحذف اليوم الرابع</span>
             </div>
         </div>
 
@@ -634,8 +634,12 @@
         </div>
 
         <div class="action-buttons">
+            <select id="bookingDayFilter" onchange="onDayFilterChange()" title="اختر اليوم المحفوظ (آخر 3 أيام)" style="padding:9px 12px; border:1.5px solid #DCDFE4; border-radius:10px; font-weight:800; font-size:0.88rem; background:#fff; color:#111; cursor:pointer;">
+                <option value="today">حجوزات اليوم</option>
+            </select>
             <button class="btn btn-red" onclick="fetchBookings(false)">تحديث الآن</button>
-            <button class="btn btn-black" onclick="exportToCSV()">تصدير Excel (CSV)</button>
+            <button class="btn btn-black" onclick="exportToCSV('selected')">تصدير Excel (اليوم المحدد)</button>
+            <button class="btn btn-outline" onclick="exportToCSV('all3')">تصدير الـ 3 أيام</button>
             <button type="button" class="btn-logout" onclick="logoutAuth('reception_booking')">خروج</button>
         </div>
     </div>
@@ -853,28 +857,99 @@
         return records;
     }
 
-    async function purgeDailyBookingsAtMidnight() {
+    let allSaved3DaysBookings = [];
+    let selectedDayKey = 'today';
+
+    function getLocalDateKey(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        if (Number.isNaN(d.getTime())) return new Date().toLocaleDateString('en-CA');
+        return d.toLocaleDateString('en-CA'); // YYYY-MM-DD بتوقيت الجهاز المحلي
+    }
+
+    function getLastThreeDayKeys() {
+        const keys = [];
+        for (let i = 0; i < 3; i++) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            keys.push(getLocalDateKey(d));
+        }
+        return keys; // [اليوم, أمس, أول أمس]
+    }
+
+    function formatArabicDayLabel(dateKey) {
+        const keys = getLastThreeDayKeys();
+        const d = new Date(dateKey + 'T00:00:00');
+        const dateFormatted = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric' });
+        if (dateKey === keys[0]) return `اليوم (${dateFormatted})`;
+        if (dateKey === keys[1]) return `أمس (${dateFormatted})`;
+        if (dateKey === keys[2]) return `أول أمس (${dateFormatted})`;
+        return dateFormatted;
+    }
+
+    function refreshDayFilterDropdown() {
+        const select = document.getElementById('bookingDayFilter');
+        if (!select) return;
+        const keys = getLastThreeDayKeys();
+        const prevVal = select.value || selectedDayKey || keys[0];
+
+        select.innerHTML = keys.map(k => {
+            const count = allSaved3DaysBookings.filter(b => getLocalDateKey(b.created_at) === k).length;
+            return `<option value="${k}">${formatArabicDayLabel(k)} — (${count})</option>`;
+        }).join('') + `<option value="all_3_days">كل الـ 3 أيام المحفوظة (${allSaved3DaysBookings.length})</option>`;
+
+        if ([...keys, 'all_3_days'].includes(prevVal)) {
+            select.value = prevVal;
+        } else {
+            select.value = keys[0];
+        }
+        selectedDayKey = select.value;
+    }
+
+    function applySelectedDayFilter() {
+        const keys = getLastThreeDayKeys();
+        if (selectedDayKey === 'today') {
+            selectedDayKey = keys[0];
+        }
+        if (selectedDayKey === 'all_3_days') {
+            allBookings = [...allSaved3DaysBookings];
+        } else {
+            allBookings = allSaved3DaysBookings.filter(b => getLocalDateKey(b.created_at) === selectedDayKey);
+        }
+    }
+
+    function onDayFilterChange() {
+        const select = document.getElementById('bookingDayFilter');
+        selectedDayKey = select ? select.value : getLastThreeDayKeys()[0];
+        applySelectedDayFilter();
+        updateStats();
+        renderWaitingScreen();
+        renderTable();
+    }
+
+    async function purgeBookingsOlderThanThreeDays() {
+        // الاحتفاظ بآخر 3 أيام فقط وحذف اليوم الرابع وما قبله تلقائياً
+        const cutoffDate = new Date();
+        cutoffDate.setHours(0, 0, 0, 0);
+        cutoffDate.setDate(cutoffDate.getDate() - 2); // بداية أول أمس (يحفظ: اليوم + أمس + أول أمس = 3 أيام)
+        const cutoffIso = cutoffDate.toISOString();
+
         const { error } = await supabaseClient
             .from('clinic_bookings')
             .delete()
-            .not('id', 'is', null);
+            .lt('created_at', cutoffIso);
 
-        if (!error) {
-            allBookings = [];
-            updateSyncClock();
-            updateStats();
-            renderWaitingScreen();
-            renderTable();
+        if (error) {
+            console.warn('3-day retention cleanup notice:', error.message);
         }
     }
 
     function checkMidnightAutoPurge() {
         const now = new Date();
-        const todayKey = now.toISOString().slice(0, 10);
-        if (now.getHours() === 0 && now.getMinutes() === 0 && lastMidnightPurgeDate !== todayKey) {
+        const todayKey = getLocalDateKey(now);
+        if (lastMidnightPurgeDate !== todayKey) {
             lastMidnightPurgeDate = todayKey;
             localStorage.setItem('ibn_sina_last_midnight_purge', todayKey);
-            purgeDailyBookingsAtMidnight();
+            purgeBookingsOlderThanThreeDays().then(() => fetchBookings(true));
         }
     }
 
@@ -886,9 +961,17 @@
             tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 25px;">جاري تحديث البيانات...</td></tr>';
         }
 
+        // تنظيف اليوم الرابع تلقائياً قبل جلب بيانات آخر 3 أيام
+        await purgeBookingsOlderThanThreeDays();
+
+        const cutoffDate = new Date();
+        cutoffDate.setHours(0, 0, 0, 0);
+        cutoffDate.setDate(cutoffDate.getDate() - 2);
+
         const { data, error } = await supabaseClient
             .from('clinic_bookings')
             .select('*')
+            .gte('created_at', cutoffDate.toISOString())
             .order('created_at', { ascending: false });
 
         if (error) {
@@ -899,7 +982,9 @@
             return;
         }
 
-        allBookings = assignQueueNumbers(data || []);
+        allSaved3DaysBookings = assignQueueNumbers(data || []);
+        refreshDayFilterDropdown();
+        applySelectedDayFilter();
         updateSyncClock();
         updateStats();
         renderWaitingScreen();
@@ -1275,14 +1360,20 @@
         renderTable();
     }
 
-    function exportToCSV() {
-        if (allBookings.length === 0) {
-            alert('لا توجد بيانات لتصديرها حالياً.');
+    function exportToCSV(mode = 'selected') {
+        const keys = getLastThreeDayKeys();
+        const targetList = mode === 'all3'
+            ? allSaved3DaysBookings
+            : allBookings;
+
+        if (!targetList || targetList.length === 0) {
+            alert('لا توجد بيانات لتصديرها في النطاق المحدد حالياً.');
             return;
         }
 
-        const headers = ['رقم الحجز في الكشف', 'اسم المريض', 'التليفون', 'التعاقد / الشركة', 'السن', 'ولي الأمر', 'العيادة', 'اليوم', 'الطبيب', 'الموعد', 'الحالة', 'آخر تعديل بواسطة'];
-        const rows = allBookings.map(b => [
+        const headers = ['تاريخ التسجيل', 'رقم الحجز في الكشف', 'اسم المريض', 'التليفون', 'التعاقد / الشركة', 'السن', 'ولي الأمر', 'العيادة', 'اليوم', 'الطبيب', 'الموعد', 'الحالة', 'آخر تعديل بواسطة'];
+        const rows = targetList.map(b => [
+            getLocalDateKey(b.created_at),
             b.queue_number ?? '',
             b.patient_name,
             b.phone,
@@ -1301,19 +1392,25 @@
             .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
             .join('\n');
 
+        const fileLabel = mode === 'all3'
+            ? `اخر-3-ايام-${keys[2]}-الى-${keys[0]}`
+            : (selectedDayKey === 'all_3_days' ? `اخر-3-ايام-${keys[0]}` : (selectedDayKey || keys[0]));
+
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `حجوزات-ابن-سينا-${new Date().toISOString().slice(0, 10)}.csv`;
+        link.download = `حجوزات-ابن-سينا-${fileLabel}.csv`;
         link.click();
     }
 
     function applyInsertFast(newRow) {
         if (!newRow || !newRow.id) return;
-        if (allBookings.some(b => b.id === newRow.id)) return;
+        if (allSaved3DaysBookings.some(b => b.id === newRow.id)) return;
 
+        const rowDateKey = getLocalDateKey(newRow.created_at);
         if (newRow.queue_number === null || newRow.queue_number === undefined || newRow.queue_number === '') {
-            const sameSlotCount = allBookings.filter(b =>
+            const sameSlotCount = allSaved3DaysBookings.filter(b =>
+                getLocalDateKey(b.created_at) === rowDateKey &&
                 b.clinic === newRow.clinic &&
                 b.appointment_day === newRow.appointment_day &&
                 b.doctor_name === newRow.doctor_name
@@ -1321,7 +1418,9 @@
             newRow.queue_number = sameSlotCount + 1;
         }
 
-        allBookings.unshift(newRow);
+        allSaved3DaysBookings.unshift(newRow);
+        refreshDayFilterDropdown();
+        applySelectedDayFilter();
         updateSyncClock();
         updateStats();
         renderWaitingScreen();
@@ -1331,10 +1430,12 @@
 
     function applyUpdateFast(updatedRow) {
         if (!updatedRow || !updatedRow.id) return;
-        const idx = allBookings.findIndex(b => b.id === updatedRow.id);
+        const idx = allSaved3DaysBookings.findIndex(b => b.id === updatedRow.id);
         if (idx === -1) return;
 
-        allBookings[idx] = { ...allBookings[idx], ...updatedRow };
+        allSaved3DaysBookings[idx] = { ...allSaved3DaysBookings[idx], ...updatedRow };
+        refreshDayFilterDropdown();
+        applySelectedDayFilter();
         updateSyncClock();
         updateStats();
         renderWaitingScreen();
@@ -1343,7 +1444,9 @@
 
     function applyDeleteFast(deletedRow) {
         if (!deletedRow || !deletedRow.id) return;
-        allBookings = allBookings.filter(b => b.id !== deletedRow.id);
+        allSaved3DaysBookings = allSaved3DaysBookings.filter(b => b.id !== deletedRow.id);
+        refreshDayFilterDropdown();
+        applySelectedDayFilter();
         updateSyncClock();
         updateStats();
         renderWaitingScreen();

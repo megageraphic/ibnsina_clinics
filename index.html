@@ -596,6 +596,52 @@
     let todayBookingsCountBySlot = {};
     const arabicDaysMap = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
+    // مواعيد إتاحة الحجز للمريض: من 7:00 صباحاً (07:00) إلى 9:00 مساءً (21:00)
+    const BOOKING_OPEN_MINUTES = 7 * 60;   // 07:00 صباحاً
+    const BOOKING_CLOSE_MINUTES = 21 * 60; // 09:00 مساءً
+
+    function isBookingWindowOpen(dateObj = new Date()) {
+        const currentMinutes = dateObj.getHours() * 60 + dateObj.getMinutes();
+        return currentMinutes >= BOOKING_OPEN_MINUTES && currentMinutes <= BOOKING_CLOSE_MINUTES;
+    }
+
+    function enforceBookingWindowState() {
+        const isOpen = isBookingWindowOpen(new Date());
+        const formControls = form.querySelectorAll('input, select, textarea, button');
+
+        formControls.forEach(el => {
+            if (el.id === 'day') return;
+            if (!isOpen) {
+                if (!el.dataset.prevDisabled) {
+                    el.dataset.prevDisabled = el.disabled ? '1' : '0';
+                }
+                el.disabled = true;
+            } else if (el.dataset.prevDisabled === '1') {
+                el.disabled = true;
+            } else {
+                // استعادة حالة التفعيل للعيادة وباقي الحقول (مع الحفاظ على منطق الطبيب والموعد)
+                if (el.id !== 'doctor' && el.id !== 'timeSlot') {
+                    el.disabled = false;
+                }
+            }
+        });
+
+        if (isOpen) {
+            if (clinicSelect.value) {
+                populateDoctorsForSelectedClinic(doctorSelect.value, timeSelect.value);
+            }
+            if (errorBox.dataset.windowClosed === '1') {
+                errorBox.style.display = 'none';
+                errorBox.dataset.windowClosed = '';
+            }
+        } else {
+            errorBox.textContent = 'الحجز الإلكتروني متاح يومياً من الساعة 7:00 صباحاً حتى 9:00 مساءً فقط، ولا يمكن الحجز في غير هذه المواعيد.';
+            errorBox.style.display = 'block';
+            errorBox.dataset.windowClosed = '1';
+        }
+    }
+
+
     const form = document.getElementById('bookingForm');
     const ageInput = document.getElementById('age');
     const guardianSection = document.getElementById('guardianSection');
@@ -959,6 +1005,9 @@
         document.getElementById('footerDay').textContent = 'اليوم: ' + todayName;
         document.getElementById('footerDate').textContent = dateStr;
         document.getElementById('footerTime').textContent = timeStr;
+        if (typeof enforceBookingWindowState === 'function') {
+            enforceBookingWindowState();
+        }
     }
 
     updateLiveClock();
@@ -1019,6 +1068,14 @@
 
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
+
+        if (!isBookingWindowOpen(new Date())) {
+            errorBox.textContent = 'الحجز الإلكتروني متاح يومياً من الساعة 7:00 صباحاً حتى 9:00 مساءً فقط، ولا يمكن الحجز في غير هذه المواعيد.';
+            errorBox.style.display = 'block';
+            errorBox.dataset.windowClosed = '1';
+            errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
 
         let isValid = true;
         let errorMessage = '';
