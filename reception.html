@@ -331,6 +331,39 @@
             margin-top: 4px;
         }
 
+        .guardian-cell-box {
+            margin-top: 6px;
+            padding: 6px 8px;
+            background: #FFF9FA;
+            border: 1px solid rgba(227, 6, 19, 0.25);
+            border-radius: 8px;
+            font-size: 0.78rem;
+        }
+
+        .guardian-cell-label {
+            color: var(--primary-red);
+            font-weight: 800;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .guardian-input {
+            width: 100%;
+            min-width: 155px;
+            padding: 4px 8px;
+            border: 1px solid #E2A5A9;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-black);
+            background: #ffffff;
+        }
+
+        .guardian-input:focus {
+            border-color: var(--primary-red);
+            outline: none;
+        }
+
         .click-copy-target {
             cursor: pointer;
             padding: 2px 6px;
@@ -651,7 +684,7 @@
                     <th>اسم المريض</th>
                     <th>رقم التليفون</th>
                     <th>التعاقد / الشركة</th>
-                    <th>السن</th>
+                    <th>السن وولي الأمر</th>
                     <th>العيادة</th>
                     <th>اليوم</th>
                     <th>الطبيب</th>
@@ -688,6 +721,40 @@
     let currentStatusView = 'قيد الانتظار';
     let lastMidnightPurgeDate = localStorage.getItem('ibn_sina_last_midnight_purge') || '';
     const liveStatusEl = document.querySelector('.live-pill');
+
+    function isMinorAge(ageVal) {
+        if (ageVal === '' || ageVal === null || ageVal === undefined) return false;
+        const num = Number(ageVal);
+        return !Number.isNaN(num) && num >= 1 && num <= 16;
+    }
+
+    function extractGuardianFromNotes(notesStr) {
+        const raw = String(notesStr || '');
+        const match = raw.match(/ولي الأمر\s*:\s*([^|]+)/);
+        return match ? match[1].trim() : '';
+    }
+
+    function buildUpdatedNotesWithGuardian(existingNotes, guardianVal) {
+        const cleanGuardian = String(guardianVal || '').trim().replace(/\s+/g, ' ');
+        const parts = String(existingNotes || '')
+            .split('|')
+            .map(p => p.trim())
+            .filter(p => p && !p.startsWith('ولي الأمر:') && p !== 'لا توجد ملاحظات');
+
+        if (cleanGuardian) {
+            parts.unshift(`ولي الأمر: ${cleanGuardian}`);
+        }
+        return parts.length > 0 ? parts.join(' | ') : 'لا توجد ملاحظات';
+    }
+
+    function escapeHtmlAttr(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
 
     function setRealtimeBadge(state) {
         if (!liveStatusEl) return;
@@ -857,11 +924,14 @@
 
         container.innerHTML = '';
         waitingList.forEach(item => {
+            const guardian = isMinorAge(item.age) ? extractGuardianFromNotes(item.notes) : '';
+            const guardianText = guardian ? ` — <span style="color:#B8000B;">ولي الأمر: ${guardian}</span>` : '';
             const chip = document.createElement('div');
             chip.className = 'waiting-chip';
             chip.innerHTML = `
                 <span class="q-tag">#${item.queue_number ?? '-'}</span>
                 <span>${item.patient_name || ''}</span>
+                ${guardianText}
                 <span style="color:#666;">(${item.clinic || ''} - ${item.appointment_time || ''})</span>
             `;
             container.appendChild(chip);
@@ -959,6 +1029,8 @@
             const isLocked = Boolean(row.locked_by);
             const isLockedByMe = row.locked_by === currentStaff;
             const lockedByOther = isLocked && !isLockedByMe;
+            const showGuardian = isMinorAge(row.age);
+            const guardianName = showGuardian ? extractGuardianFromNotes(row.notes) : '';
 
             const auditInfo = row.updated_by
                 ? `<strong>${row.updated_by}</strong><br><span>${row.updated_at ? new Date(row.updated_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span>`
@@ -995,6 +1067,12 @@
                     <div class="copy-actions-wrap">
                         <button type="button" class="copy-field-btn" onclick="copySingleField('${row.id}', 'age', this, true)" title="نسخ السن">نسخ السن</button>
                     </div>
+                    ${showGuardian ? `
+                        <div class="guardian-cell-box">
+                            <span class="guardian-cell-label">ولي الأمر (16 فأقل):</span>
+                            <input type="text" class="guardian-input" value="${escapeHtmlAttr(guardianName)}" placeholder="اسم ولي الأمر..." ${lockedByOther ? 'disabled' : ''} onfocus="isUserInteracting=true" onblur="isUserInteracting=false" onchange="isUserInteracting=false; updateGuardianName('${row.id}', this.value)">
+                        </div>
+                    ` : ''}
                 </td>
                 <td>${row.clinic}</td>
                 <td>${row.appointment_day}</td>
@@ -1019,6 +1097,41 @@
             `;
             tbody.appendChild(tr);
         });
+    }
+
+    async function updateGuardianName(id, newGuardianVal) {
+        const row = allBookings.find(b => b.id === id);
+        if (!row) return;
+        const staff = getStaffName();
+
+        if (row.locked_by && row.locked_by !== staff) {
+            alert(`لا يمكن التعديل؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
+            renderTable();
+            return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const updatedNotes = buildUpdatedNotesWithGuardian(row.notes, newGuardianVal);
+
+        const { error } = await supabaseClient
+            .from('clinic_bookings')
+            .update({
+                notes: updatedNotes,
+                updated_by: staff,
+                updated_at: nowIso
+            })
+            .eq('id', id);
+
+        if (error) {
+            alert('تعذر حفظ اسم ولي الأمر: ' + error.message);
+            return;
+        }
+
+        row.notes = updatedNotes;
+        row.updated_by = staff;
+        row.updated_at = nowIso;
+        renderWaitingScreen();
+        renderTable();
     }
 
     async function toggleClaim(id, shouldClaim) {
@@ -1168,13 +1281,14 @@
             return;
         }
 
-        const headers = ['رقم الحجز في الكشف', 'اسم المريض', 'التليفون', 'التعاقد / الشركة', 'السن', 'العيادة', 'اليوم', 'الطبيب', 'الموعد', 'الحالة', 'آخر تعديل بواسطة'];
+        const headers = ['رقم الحجز في الكشف', 'اسم المريض', 'التليفون', 'التعاقد / الشركة', 'السن', 'ولي الأمر', 'العيادة', 'اليوم', 'الطبيب', 'الموعد', 'الحالة', 'آخر تعديل بواسطة'];
         const rows = allBookings.map(b => [
             b.queue_number ?? '',
             b.patient_name,
             b.phone,
             b.insurance_type,
             b.age,
+            isMinorAge(b.age) ? extractGuardianFromNotes(b.notes) : '',
             b.clinic,
             b.appointment_day,
             b.doctor_name,
