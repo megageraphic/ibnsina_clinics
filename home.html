@@ -658,6 +658,22 @@
         }, 3000);
     }
 
+    function updateSyncPill(status, text) {
+        const pill = document.getElementById('syncStatusPill');
+        if (!pill) return;
+        pill.textContent = text;
+        if (status === 'online') {
+            pill.style.background = '#DCFCE7';
+            pill.style.color = '#166534';
+        } else if (status === 'syncing') {
+            pill.style.background = '#E0E7FF';
+            pill.style.color = '#1E40AF';
+        } else {
+            pill.style.background = '#FEF3C7';
+            pill.style.color = '#92400E';
+        }
+    }
+
     function normalizeUsersList(list) {
         const arr = Array.isArray(list) ? list.filter(u => u && u.username) : [];
         const hasAdmin = arr.some(u => u.username.toLowerCase() === 'admin');
@@ -712,15 +728,7 @@
     }
 
     async function syncUsersFromSupabase() {
-        const pill = document.getElementById('syncStatusPill');
-        let syncedUsers = null;
-        let sourceLabel = '';
-
-        const driveUsers = await fetchUsersFromDrive();
-        if (driveUsers) {
-            syncedUsers = driveUsers;
-            sourceLabel = 'متزامن مع Google Drive و Supabase';
-        }
+        updateSyncPill('syncing', 'جاري المزامنة...');
 
         try {
             const { data, error } = await supabaseClient
@@ -729,51 +737,62 @@
                 .eq('id', SETTINGS_CONFIG_ID)
                 .maybeSingle();
 
-            if (!error && data && data.apologies_json && Array.isArray(data.apologies_json.__portal_users)) {
-                const dbUsers = normalizeUsersList(data.apologies_json.__portal_users);
-                if (!syncedUsers) {
-                    syncedUsers = dbUsers;
-                    sourceLabel = 'متزامن لحظياً مع قاعدة البيانات';
+            if (error) {
+                console.error('Supabase fetch error:', error);
+            } else if (data) {
+                const rawUsers = data.apologies_json?.__portal_users;
+                if (Array.isArray(rawUsers) && rawUsers.length > 0) {
+                    const dbUsers = normalizeUsersList(rawUsers);
+                    saveLocalUsers(dbUsers);
+                    updateSyncPill('online', 'متصل — مزامنة لحظية');
+                    return dbUsers;
+                } else {
+                    const initialUsers = getLocalUsers();
+                    await persistUsersToSupabase(initialUsers, true);
+                    return initialUsers;
                 }
+            } else {
+                const initialUsers = getLocalUsers();
+                await persistUsersToSupabase(initialUsers, true);
+                return initialUsers;
             }
-        } catch (e) {}
-
-        if (syncedUsers) {
-            saveLocalUsers(syncedUsers);
-            if (pill) {
-                pill.textContent = sourceLabel;
-                pill.style.background = '#DCFCE7';
-                pill.style.color = '#166534';
-            }
-            return syncedUsers;
+        } catch (e) {
+            console.error('Sync exception:', e);
         }
 
-        if (pill) {
-            pill.textContent = 'local';
-            pill.style.background = '#FEF3C7';
-            pill.style.color = '#92400E';
+        const driveUsers = await fetchUsersFromDrive();
+        if (driveUsers) {
+            saveLocalUsers(driveUsers);
+            updateSyncPill('online', 'متزامن عبر النسخة الاحتياطية');
+            return driveUsers;
         }
+
+        updateSyncPill('local', 'وضع محلي (غير متصل بالسحابة)');
         return getLocalUsers();
     }
 
-    async function persistUsersToSupabase(users) {
+    async function persistUsersToSupabase(users, silent = false) {
         const normalized = normalizeUsersList(users);
         saveLocalUsers(normalized);
-        await saveUsersToDrive(normalized);
+        updateSyncPill('syncing', 'جاري الحفظ الفوري...');
+
+        saveUsersToDrive(normalized).catch(() => {});
 
         try {
-            const { data: currentRow } = await supabaseClient
+            const { data: currentRow, error: readErr } = await supabaseClient
                 .from('clinic_settings')
                 .select('schedule_json, limits_json, apologies_json')
                 .eq('id', SETTINGS_CONFIG_ID)
                 .maybeSingle();
 
-            const apologiesObj = (currentRow && currentRow.apologies_json && typeof currentRow.apologies_json === 'object')
+            if (readErr) throw readErr;
+
+            const apologiesObj = (currentRow?.apologies_json && typeof currentRow.apologies_json === 'object')
                 ? { ...currentRow.apologies_json }
                 : {};
             apologiesObj.__portal_users = normalized;
 
-            await supabaseClient
+            const { error: upsertErr } = await supabaseClient
                 .from('clinic_settings')
                 .upsert({
                     id: SETTINGS_CONFIG_ID,
@@ -781,7 +800,9 @@
                     limits_json: currentRow?.limits_json || {},
                     apologies_json: apologiesObj,
                     updated_at: new Date().toISOString()
-                });
+                }, { onConflict: 'id' });
+
+            if (upsertErr) throw upsertErr;
 
             if (syncChannel && isChannelSubscribed) {
                 await syncChannel.send({
@@ -790,7 +811,17 @@
                     payload: { users: normalized, updatedAt: Date.now() }
                 }).catch(() => {});
             }
-        } catch (e) {}
+
+            updateSyncPill('online', 'متصل — مزامنة لحظية');
+            return true;
+        } catch (e) {
+            console.error('Supabase save error:', e);
+            updateSyncPill('local', 'فشل الحفظ السحابي (محفوظ محلياً)');
+            if (!silent) {
+                alert('تعذر الحفظ الفوري في Supabase! تأكد من صلاحيات جدول clinic_settings (RLS) أو الاتصال بالإنترنت.');
+            }
+            return false;
+        }
     }
 
     function getActiveSessionUser() {
@@ -917,11 +948,15 @@
             });
         }
 
-        await persistUsersToSupabase(users);
+        const savedOnline = await persistUsersToSupabase(users);
         resetUserForm();
         renderUsersTable();
         renderAllowedPages(getActiveSessionUser());
-        showPortalToast('تم حفظ بيانات الموظف وصلاحياته بنجاح!');
+        if (savedOnline) {
+            showPortalToast('تم الحفظ والمزامنة اللحظية مع قاعدة البيانات بنجاح!');
+        } else {
+            showPortalToast('تم الحفظ محلياً فقط (تعذر الاتصال بالسحابة).');
+        }
     }
 
     function editEmployeeUser(userId) {
@@ -948,9 +983,13 @@
         if (!confirm(`هل تريد حذف حساب الموظف "${target.name}" (${target.username})؟`)) return;
 
         const filtered = users.filter(u => u.id !== userId);
-        await persistUsersToSupabase(filtered);
+        const savedOnline = await persistUsersToSupabase(filtered);
         renderUsersTable();
-        showPortalToast('تم حذف حساب الموظف وتحديث البيانات.');
+        if (savedOnline) {
+            showPortalToast('تم حذف حساب الموظف ومزامنة التحديث لحظياً.');
+        } else {
+            showPortalToast('تم الحذف محلياً فقط (تعذر الاتصال بالسحابة).');
+        }
     }
 
     function renderUsersTable() {
@@ -1058,12 +1097,23 @@
             if (Array.isArray(payload?.payload?.users)) {
                 const prevRaw = JSON.stringify(getLocalUsers());
                 saveLocalUsers(payload.payload.users);
+                updateSyncPill('online', 'متصل — مزامنة لحظية');
                 if (JSON.stringify(getLocalUsers()) !== prevRaw) {
                     renderPortalView();
                 }
             }
         })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, async () => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, async (payload) => {
+            const updatedRow = payload?.new;
+            if (updatedRow && updatedRow.id === SETTINGS_CONFIG_ID && Array.isArray(updatedRow.apologies_json?.__portal_users)) {
+                const prevRaw = JSON.stringify(getLocalUsers());
+                saveLocalUsers(updatedRow.apologies_json.__portal_users);
+                updateSyncPill('online', 'متصل — مزامنة لحظية');
+                if (JSON.stringify(getLocalUsers()) !== prevRaw) {
+                    renderPortalView();
+                }
+                return;
+            }
             const prevRaw = JSON.stringify(getLocalUsers());
             await syncUsersFromSupabase();
             if (JSON.stringify(getLocalUsers()) !== prevRaw) {
