@@ -621,7 +621,7 @@
         <h2>غير مصرح بالوصول</h2>
         <p id="accessDeniedMsg">هذا الحساب لا يملك صلاحية فتح هذه الصفحة.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <a href="home.html" class="btn-login" style="text-decoration:none; display:inline-block; width:auto;">العودة للرئيسية (home)</a>
+            <a href="home.html" class="btn-login" style="text-decoration:none; display:inline-block; width:auto;">العودة للرئيسية</a>
             <button type="button" class="btn-logout" onclick="logoutAuth('schedule_manager')">تبديل الحساب</button>
         </div>
     </div>
@@ -638,10 +638,10 @@
         </div>
 
         <div class="header-actions">
-            <span class="sync-status" id="syncStatusPill">متصل </span>
+            <span class="sync-status" id="syncStatusPill">متصل</span>
             <div class="clock-box" id="liveClockBox">--:--:--</div>
             <button type="button" class="btn btn-outline" onclick="openAddClinicModal()">🏥 إضافة عيادة جديدة</button>
-            <button type="button" class="btn btn-outline" onclick="goTopAndHome()" title="الرجوع لأعلى الصفحة والانتقال للرئيسية (home)">⬆ الرئيسية</button>
+            <button type="button" class="btn btn-outline" onclick="goTopAndHome()" title="الرجوع لأعلى الصفحة والانتقال للرئيسية">⬆ الرئيسية</button>
             <button type="button" class="btn btn-red" onclick="saveAllChanges()">حفظ الكل وتحديث الحجز</button>
         </div>
     </div>
@@ -688,6 +688,8 @@
     const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const DRIVE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-TWTe7mM3XBypIwa1svWNlcyiF4FIr1fxMp_zAox24aozUuhndh1s0LDQb6BVhAyt/exec';
 
     const STORAGE_SCHEDULE_KEY = 'ibn_sina_custom_clinics_schedule';
     const STORAGE_LIMITS_KEY = 'ibn_sina_custom_doctor_limits';
@@ -901,10 +903,58 @@
         return null;
     }
 
+    async function saveSettingsToDrive(payload) {
+        if (!DRIVE_APPS_SCRIPT_URL) return false;
+        try {
+            await fetch(DRIVE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'save_settings',
+                    payload: payload
+                })
+            });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function fetchSettingsFromDrive() {
+        if (!DRIVE_APPS_SCRIPT_URL) return null;
+        try {
+            const res = await fetch(`${DRIVE_APPS_SCRIPT_URL}?t=${Date.now()}`, { method: 'GET' });
+            const json = await res.json();
+            if (json && json.ok && json.settings && json.settings.schedule_json && Object.keys(json.settings.schedule_json).length > 0) {
+                return json.settings;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    async function fetchUsersFromDrive() {
+        if (!DRIVE_APPS_SCRIPT_URL) return null;
+        try {
+            const res = await fetch(`${DRIVE_APPS_SCRIPT_URL}?t=${Date.now()}`, { method: 'GET' });
+            const json = await res.json();
+            if (json && json.ok && Array.isArray(json.users) && json.users.length > 0) {
+                return json.users;
+            }
+        } catch (e) {}
+        return null;
+    }
+
     async function persistAndBroadcast(reasonText) {
         localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
         localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
         localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
+
+        await saveSettingsToDrive({
+            schedule_json: currentSchedule,
+            limits_json: currentLimits,
+            apologies_json: currentApologies
+        });
 
         const toast = document.getElementById('saveToast');
         if (toast) {
@@ -914,30 +964,61 @@
         }
 
         try {
+            const { data: existingRow } = await supabaseClient
+                .from('clinic_settings')
+                .select('apologies_json')
+                .eq('id', SETTINGS_DOC_ID)
+                .maybeSingle();
+
+            const mergedApologies = { ...currentApologies };
+            if (existingRow && existingRow.apologies_json && Array.isArray(existingRow.apologies_json.__portal_users)) {
+                mergedApologies.__portal_users = existingRow.apologies_json.__portal_users;
+            }
+
             await supabaseClient
                 .from('clinic_settings')
                 .upsert({
                     id: SETTINGS_DOC_ID,
                     schedule_json: currentSchedule,
                     limits_json: currentLimits,
-                    apologies_json: currentApologies,
+                    apologies_json: mergedApologies,
                     updated_at: new Date().toISOString()
                 });
         } catch (e) {}
 
-        supabaseClient.channel('ibn_sina_schedule_sync').send({
-            type: 'broadcast',
-            event: 'schedule_updated',
-            payload: {
-                schedule: currentSchedule,
-                limits: currentLimits,
-                apologies: currentApologies,
-                updatedAt: Date.now()
-            }
-        }).catch(() => {});
+        if (scheduleChannel && isScheduleChannelSubscribed) {
+            scheduleChannel.send({
+                type: 'broadcast',
+                event: 'schedule_updated',
+                payload: {
+                    schedule: currentSchedule,
+                    limits: currentLimits,
+                    apologies: currentApologies,
+                    updatedAt: Date.now()
+                }
+            }).catch(() => {});
+        }
     }
 
     async function syncInitialFromSupabase() {
+        const pill = document.getElementById('syncStatusPill');
+        const driveSettings = await fetchSettingsFromDrive();
+        if (driveSettings) {
+            currentSchedule = driveSettings.schedule_json;
+            currentLimits = driveSettings.limits_json || currentLimits;
+            currentApologies = driveSettings.apologies_json || currentApologies;
+            if (!Object.prototype.hasOwnProperty.call(currentSchedule, activeSpecialty)) {
+                activeSpecialty = Object.keys(currentSchedule)[0] || '';
+            }
+            localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
+            localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
+            localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
+            if (pill) pill.textContent = 'متصل (Google Drive)';
+            renderSpecialties();
+            renderDoctorsForSpecialty();
+            return;
+        }
+
         try {
             const { data } = await supabaseClient
                 .from('clinic_settings')
@@ -945,7 +1026,7 @@
                 .eq('id', SETTINGS_DOC_ID)
                 .maybeSingle();
 
-            if (data && data.schedule_json) {
+            if (data && data.schedule_json && Object.keys(data.schedule_json).length > 0) {
                 currentSchedule = data.schedule_json;
                 currentLimits = data.limits_json || currentLimits;
                 currentApologies = data.apologies_json || currentApologies;
@@ -955,6 +1036,7 @@
                 localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
                 localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
                 localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
+                if (pill) pill.textContent = 'متصل (Supabase)';
                 renderSpecialties();
                 renderDoctorsForSpecialty();
             }
@@ -1013,8 +1095,8 @@
             const limitVal = currentLimits[docName] ?? '';
             const summaryLimit = getDoctorSummaryLimit(activeSpecialty, docName);
 
-            const escapedSpec = activeSpecialty.replace(/'/g, "\\'");
-            const escapedDoc = docName.replace(/'/g, "\\'");
+            const escapedSpec = activeSpecialty.replace(/'/g, "\'");
+            const escapedDoc = docName.replace(/'/g, "\'");
 
             const card = document.createElement('div');
             card.className = `doctor-card ${anyApology ? 'apology-active' : ''}`;
@@ -1027,7 +1109,7 @@
                 const dayLimitVal = getDayLimitValue(activeSpecialty, docName, day);
                 const hasDayLimit = dayLimitVal !== '' && Number(dayLimitVal) > 0;
                 const dayApologized = isDayApologized(activeSpecialty, docName, day);
-                const escapedDay = day.replace(/'/g, "\\'");
+                const escapedDay = day.replace(/'/g, "\'");
 
                 return `
                     <div class="day-slot-box ${slotsArr.length ? 'has-slots' : ''} ${dayApologized ? 'apology-day-box' : ''}">
@@ -1352,6 +1434,16 @@
     }
 
     async function refreshPortalUsersFromDb() {
+        const driveUsers = await fetchUsersFromDrive();
+        if (driveUsers) {
+            const list = driveUsers.filter(u => u && u.username);
+            if (!list.some(u => u.username.toLowerCase() === 'admin')) {
+                list.unshift(DEFAULT_ADMIN_ACCOUNT);
+            }
+            localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
+            return list;
+        }
+
         try {
             const { data, error } = await supabaseClient
                 .from('clinic_settings')
@@ -1468,6 +1560,16 @@
         if (pInput) pInput.value = '';
         applyPageGuardUI(requiredPermKey);
     }
+
+    let isScheduleChannelSubscribed = false;
+    const scheduleChannel = supabaseClient
+        .channel('ibn_sina_schedule_sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, async () => {
+            await syncInitialFromSupabase();
+        })
+        .subscribe((status) => {
+            isScheduleChannelSubscribed = (status === 'SUBSCRIBED');
+        });
 
     updateClock();
     setInterval(updateClock, 1000);

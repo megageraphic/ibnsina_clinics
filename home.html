@@ -405,7 +405,6 @@
             flex-wrap: wrap;
         }
 
-        
         .users-modal-backdrop {
             display: none;
             position: fixed;
@@ -542,60 +541,60 @@
                 <button type="button" class="btn-close-modal" onclick="closeUsersModal()">✕ إغلاق</button>
             </div>
             <div class="admin-panel" id="adminUsersPanel" style="display:block; margin-bottom:0; background:transparent; border:none; padding:0;">
-        <div class="section-heading">إدارة حسابات الموظفين والصلاحيات</div>
+                <div class="section-heading">إدارة حسابات الموظفين والصلاحيات</div>
 
-        <form onsubmit="saveEmployeeUser(event)">
-            <input type="hidden" id="editingUserId" value="">
-            <div class="form-grid">
-                <div class="field-group">
-                    <label for="empFullName">اسم الموظف</label>
-                    <input type="text" id="empFullName" placeholder="مثال: موظف الاستقبال" required>
-                </div>
-                <div class="field-group">
-                    <label for="empUsername">اسم المستخدم (Username)</label>
-                    <input type="text" id="empUsername" placeholder="مثال: reception1" required>
-                </div>
-                <div class="field-group">
-                    <label for="empPassword">كلمة المرور (Password)</label>
-                    <input type="text" id="empPassword" placeholder="أدخل كلمة المرور" required>
-                </div>
-                <div class="field-group">
-                    <label for="empRole">نوع الحساب</label>
-                    <select id="empRole" onchange="onRoleSelectChange()">
-                        <option value="staff">موظف (صلاحيات محددة)</option>
-                        <option value="admin">أدمن (جميع الصلاحيات)</option>
-                    </select>
+                <form onsubmit="saveEmployeeUser(event)">
+                    <input type="hidden" id="editingUserId" value="">
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label for="empFullName">اسم الموظف</label>
+                            <input type="text" id="empFullName" placeholder="مثال: موظف الاستقبال" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="empUsername">اسم المستخدم (Username)</label>
+                            <input type="text" id="empUsername" placeholder="مثال: reception1" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="empPassword">كلمة المرور (Password)</label>
+                            <input type="text" id="empPassword" placeholder="أدخل كلمة المرور" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="empRole">نوع الحساب</label>
+                            <select id="empRole" onchange="onRoleSelectChange()">
+                                <option value="staff">موظف (صلاحيات محددة)</option>
+                                <option value="admin">أدمن (جميع الصلاحيات)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="perms-box">
+                        <div class="perms-title">تحديد الصفحات والصلاحيات المسموحة:</div>
+                        <div class="perms-list" id="permissionsCheckboxes"></div>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="submit" class="btn-primary" id="saveUserBtn">حفظ المستخدم والصلاحيات</button>
+                        <button type="button" class="btn-outline" onclick="resetUserForm()">إلغاء / تفريغ الحقول</button>
+                    </div>
+                </form>
+
+                <div class="section-heading" style="margin-top:22px;">قائمة المستخدمين المسجلين</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>اسم المستخدم</th>
+                                <th>كلمة المرور</th>
+                                <th>الدور</th>
+                                <th>الصلاحيات</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
                 </div>
             </div>
-
-            <div class="perms-box">
-                <div class="perms-title">تحديد الصفحات والصلاحيات المسموحة:</div>
-                <div class="perms-list" id="permissionsCheckboxes"></div>
-            </div>
-
-            <div class="action-row">
-                <button type="submit" class="btn-primary" id="saveUserBtn">حفظ المستخدم والصلاحيات</button>
-                <button type="button" class="btn-outline" onclick="resetUserForm()">إلغاء / تفريغ الحقول</button>
-            </div>
-        </form>
-
-        <div class="section-heading" style="margin-top:22px;">قائمة المستخدمين المسجلين</div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>الاسم</th>
-                        <th>اسم المستخدم</th>
-                        <th>كلمة المرور</th>
-                        <th>الدور</th>
-                        <th>الصلاحيات</th>
-                        <th>إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody id="usersTableBody"></tbody>
-            </table>
-        </div>
-    </div>
         </div>
     </div>
 
@@ -612,6 +611,8 @@
     const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const DRIVE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-TWTe7mM3XBypIwa1svWNlcyiF4FIr1fxMp_zAox24aozUuhndh1s0LDQb6BVhAyt/exec';
 
     const USERS_STORAGE_KEY = 'ibn_sina_portal_users_v1';
     const SESSION_STORAGE_KEY = 'ibn_sina_portal_active_session_v1';
@@ -680,8 +681,47 @@
         localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(normalizeUsersList(users)));
     }
 
+    async function fetchUsersFromDrive() {
+        if (!DRIVE_APPS_SCRIPT_URL) return null;
+        try {
+            const res = await fetch(`${DRIVE_APPS_SCRIPT_URL}?t=${Date.now()}`, { method: 'GET' });
+            const json = await res.json();
+            if (json && json.ok && Array.isArray(json.users) && json.users.length > 0) {
+                return normalizeUsersList(json.users);
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    async function saveUsersToDrive(users) {
+        if (!DRIVE_APPS_SCRIPT_URL) return false;
+        try {
+            await fetch(DRIVE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'save_users',
+                    users: normalizeUsersList(users)
+                })
+            });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     async function syncUsersFromSupabase() {
         const pill = document.getElementById('syncStatusPill');
+        let syncedUsers = null;
+        let sourceLabel = '';
+
+        const driveUsers = await fetchUsersFromDrive();
+        if (driveUsers) {
+            syncedUsers = driveUsers;
+            sourceLabel = 'متزامن مع Google Drive و Supabase';
+        }
+
         try {
             const { data, error } = await supabaseClient
                 .from('clinic_settings')
@@ -690,16 +730,23 @@
                 .maybeSingle();
 
             if (!error && data && data.apologies_json && Array.isArray(data.apologies_json.__portal_users)) {
-                const synced = normalizeUsersList(data.apologies_json.__portal_users);
-                saveLocalUsers(synced);
-                if (pill) {
-                    pill.textContent = 'متزامن لحظياً مع قاعدة البيانات';
-                    pill.style.background = '#DCFCE7';
-                    pill.style.color = '#166534';
+                const dbUsers = normalizeUsersList(data.apologies_json.__portal_users);
+                if (!syncedUsers) {
+                    syncedUsers = dbUsers;
+                    sourceLabel = 'متزامن لحظياً مع قاعدة البيانات';
                 }
-                return synced;
             }
         } catch (e) {}
+
+        if (syncedUsers) {
+            saveLocalUsers(syncedUsers);
+            if (pill) {
+                pill.textContent = sourceLabel;
+                pill.style.background = '#DCFCE7';
+                pill.style.color = '#166534';
+            }
+            return syncedUsers;
+        }
 
         if (pill) {
             pill.textContent = 'local';
@@ -712,6 +759,7 @@
     async function persistUsersToSupabase(users) {
         const normalized = normalizeUsersList(users);
         saveLocalUsers(normalized);
+        await saveUsersToDrive(normalized);
 
         try {
             const { data: currentRow } = await supabaseClient
@@ -735,11 +783,13 @@
                     updated_at: new Date().toISOString()
                 });
 
-            await supabaseClient.channel('ibn_sina_schedule_sync').send({
-                type: 'broadcast',
-                event: 'portal_users_updated',
-                payload: { users: normalized, updatedAt: Date.now() }
-            }).catch(() => {});
+            if (syncChannel && isChannelSubscribed) {
+                await syncChannel.send({
+                    type: 'broadcast',
+                    event: 'portal_users_updated',
+                    payload: { users: normalized, updatedAt: Date.now() }
+                }).catch(() => {});
+            }
         } catch (e) {}
     }
 
@@ -900,7 +950,7 @@
         const filtered = users.filter(u => u.id !== userId);
         await persistUsersToSupabase(filtered);
         renderUsersTable();
-        showPortalToast('تم حذف حساب الموظف.');
+        showPortalToast('تم حذف حساب الموظف وتحديث البيانات.');
     }
 
     function renderUsersTable() {
@@ -998,10 +1048,11 @@
     async function syncUsersNow() {
         await syncUsersFromSupabase();
         renderPortalView();
-        showPortalToast('تم تحديث قائمة المستخدمين والصلاحيات.');
+        showPortalToast('تم تحديث قائمة المستخدمين والصلاحيات بنجاح.');
     }
 
-    supabaseClient
+    let isChannelSubscribed = false;
+    const syncChannel = supabaseClient
         .channel('ibn_sina_schedule_sync')
         .on('broadcast', { event: 'portal_users_updated' }, (payload) => {
             if (Array.isArray(payload?.payload?.users)) {
@@ -1019,7 +1070,9 @@
                 renderPortalView();
             }
         })
-        .subscribe();
+        .subscribe((status) => {
+            isChannelSubscribed = (status === 'SUBSCRIBED');
+        });
 
     (async function initPortal() {
         renderPortalView();
