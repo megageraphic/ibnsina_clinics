@@ -29,230 +29,6 @@
             color: var(--primary-black);
         }
 
-        /* شاشة الافتتاح المتوهجة */
-        .splash-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: radial-gradient(circle at center, #26070a 0%, #111111 65%, #070707 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            text-align: center;
-            transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.55s ease;
-        }
-
-        .splash-overlay.hide {
-            opacity: 0;
-            visibility: hidden;
-            transform: scale(1.04);
-            pointer-events: none;
-        }
-
-        .splash-logo-wrap {
-            position: relative;
-            padding: 26px 34px;
-            border-radius: 26px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow:
-                0 0 35px rgba(227, 6, 19, 0.45),
-                0 0 80px rgba(227, 6, 19, 0.22),
-                inset 0 0 24px rgba(255, 255, 255, 0.06);
-            animation: logoGlowPulse 1.8s ease-in-out infinite alternate;
-        }
-
-        .splash-logo-wrap img {
-            max-width: 270px;
-            width: 100%;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 28px rgba(227, 6, 19, 0.65));
-        }
-
-        .splash-subtitle {
-            margin-top: 18px;
-            color: #ffffff;
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            text-shadow: 0 0 14px rgba(227, 6, 19, 0.7);
-        }
-
-        .splash-loader {
-            margin-top: 16px;
-            width: 160px;
-            height: 4px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
-            overflow: hidden;
-        }
-
-        .splash-loader::after {
-            content: "";
-            display: block;
-            width: 55%;
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #ff3b47, #ffd166, #ff3b47);
-            animation: splashBarSlide 1.3s ease-in-out infinite;
-        }
-
-        @keyframes logoGlowPulse {
-            0% {
-                transform: scale(0.97);
-                box-shadow:
-                    0 0 25px rgba(227, 6, 19, 0.35),
-                    0 0 60px rgba(227, 6, 19, 0.18);
-            }
-            100% {
-                transform: scale(1.02);
-                box-shadow:
-                    0 0 45px rgba(227, 6, 19, 0.75),
-                    0 0 105px rgba(255, 90, 100, 0.38);
-            }
-        }
-
-        @keyframes splashBarSlide {
-            0% { transform: translateX(120%); }
-            100% { transform: translateX(-180%); }
-        }
-
-        /* رسالة تأكيد الحجز في منتصف الصفحة + الاحتفاء */
-        .celebration-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 9998;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(17, 17, 17, 0.58);
-            backdrop-filter: blur(4px);
-            opacity: 0;
-            transition: opacity 0.28s ease;
-        }
-
-        .celebration-modal.show {
-            display: flex;
-            opacity: 1;
-        }
-
-        .confetti-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 9997;
-        }
-
-        .confetti-piece {
-            position: absolute;
-            top: -18px;
-            width: 10px;
-            height: 16px;
-            border-radius: 3px;
-            opacity: 0.95;
-            animation: confettiFall linear forwards;
-        }
-
-        @keyframes confettiFall {
-            0% {
-                transform: translateY(-20px) rotate(0deg);
-                opacity: 1;
-            }
-            85% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(105vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        .celebration-card {
-            position: relative;
-            z-index: 9999;
-            width: 100%;
-            max-width: 440px;
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 28px 24px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
-            border-top: 6px solid #28A745;
-            animation: modalPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes modalPopIn {
-            from {
-                opacity: 0;
-                transform: scale(0.84) translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        .celebration-icon {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 14px auto;
-            border-radius: 50%;
-            background: #EDFDF3;
-            border: 2px solid #28A745;
-            color: #136F3A;
-            font-size: 2rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 24px rgba(40, 167, 69, 0.28);
-        }
-
-        .celebration-title {
-            margin: 0 0 8px 0;
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #136F3A;
-        }
-
-        .celebration-text {
-            margin: 0 0 16px 0;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--primary-black);
-            line-height: 1.65;
-        }
-
-        .celebration-timer-bar {
-            width: 100%;
-            height: 5px;
-            border-radius: 999px;
-            background: #E9ECEF;
-            overflow: hidden;
-        }
-
-        .celebration-timer-fill {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, #28A745, #5cd678);
-            transform-origin: right center;
-        }
-
-        .celebration-timer-fill.running {
-            animation: countdownShrink 3s linear forwards;
-        }
-
-        @keyframes countdownShrink {
-            from { transform: scaleX(1); }
-            to { transform: scaleX(0); }
-        }
-
         .container {
             max-width: 600px;
             margin: 10px auto;
@@ -556,28 +332,6 @@
 </head>
 <body>
 
-<!-- شاشة افتتاحية متوهجة باللوجو -->
-<div id="splashScreen" class="splash-overlay" title="اضغط للتخطي">
-    <div class="splash-logo-wrap">
-        <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
-    </div>
-    <div class="splash-subtitle">عيادات مستشفى ابن سينا التخصصية</div>
-    <div class="splash-loader"></div>
-</div>
-
-<!-- طبقة الاحتفاء والرسالة الوسطى لمدة 3 ثوانٍ عند تأكيد الحجز -->
-<div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
-<div id="celebrationModal" class="celebration-modal" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
-    <div class="celebration-card">
-        <div class="celebration-icon">✓</div>
-        <h3 id="celebrationTitle" class="celebration-title">تم تأكيد الحجز بنجاح 🎉</h3>
-        <p id="celebrationMessage" class="celebration-text"></p>
-        <div class="celebration-timer-bar">
-            <div id="celebrationTimerFill" class="celebration-timer-fill"></div>
-        </div>
-    </div>
-</div>
-
 <div class="container">
     <div class="logo-header">
         <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
@@ -689,20 +443,16 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-    const LOCAL_API_ENDPOINT = 'local_api.asp';
+    const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const STORAGE_SCHEDULE_KEY = 'ibn_sina_custom_clinics_schedule';
     const STORAGE_LIMITS_KEY = 'ibn_sina_custom_doctor_limits';
     const STORAGE_APOLOGIES_KEY = 'ibn_sina_doctor_apologies';
-    const STORAGE_CONTRACTS_KEY = 'ibn_sina_contract_companies_v1';
-
-    const DEFAULT_CONTRACTS_LIST = [
-        'أهالي (نقدي)',
-        'جلوب ميد',
-        ' ميدي كير',
-        'أليكو'
-    ];
 
     const DEFAULT_SLOT_LIMIT_DOCTORS = {
         "د/ خالد السحار": 5,
@@ -844,172 +594,15 @@
     };
 
     let todayBookingsCountBySlot = {};
-    let pendingUiSync = false;
-    let celebrationTimeoutId = null;
     const arabicDaysMap = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
     // مواعيد إتاحة الحجز للمريض: من 7:00 صباحاً (07:00) إلى 9:00 مساءً (21:00)
-    const BOOKING_OPEN_MINUTES = 7 * 60;
-    const BOOKING_CLOSE_MINUTES = 21 * 60;
-
-    // التحكم في الشاشة الافتتاحية المتوهجة
-    const splashScreen = document.getElementById('splashScreen');
-    function hideSplashScreen() {
-        if (!splashScreen || splashScreen.classList.contains('hide')) return;
-        splashScreen.classList.add('hide');
-    }
-    if (splashScreen) {
-        splashScreen.addEventListener('click', hideSplashScreen);
-        setTimeout(hideSplashScreen, 1600);
-    }
-
-    // التحكم في رسالة منتصف الصفحة والاحتفاء لمدة 3 ثوانٍ
-    const celebrationModal = document.getElementById('celebrationModal');
-    const celebrationMessage = document.getElementById('celebrationMessage');
-    const celebrationTimerFill = document.getElementById('celebrationTimerFill');
-    const confettiLayer = document.getElementById('confettiLayer');
-
-    function launchCelebrationConfetti() {
-        if (!confettiLayer) return;
-        confettiLayer.innerHTML = '';
-        const colors = ['#E30613', '#28A745', '#FFC107', '#0D6EFD', '#FF6B6B', '#20C997'];
-        const piecesCount = 48;
-
-        for (let i = 0; i < piecesCount; i++) {
-            const piece = document.createElement('span');
-            piece.className = 'confetti-piece';
-            piece.style.left = `${Math.random() * 100}%`;
-            piece.style.backgroundColor = colors[i % colors.length];
-            piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
-            piece.style.animationDelay = `${Math.random() * 0.45}s`;
-            const size = 7 + Math.random() * 7;
-            piece.style.width = `${size}px`;
-            piece.style.height = `${size * 1.4}px`;
-            confettiLayer.appendChild(piece);
-        }
-
-        setTimeout(() => {
-            confettiLayer.innerHTML = '';
-        }, 3200);
-    }
-
-    function showCenterCelebration(messageText, durationMs = 3000) {
-        if (!celebrationModal || !celebrationMessage) return;
-
-        if (celebrationTimeoutId) {
-            clearTimeout(celebrationTimeoutId);
-            celebrationTimeoutId = null;
-        }
-
-        celebrationMessage.textContent = messageText;
-        celebrationModal.classList.add('show');
-
-        if (celebrationTimerFill) {
-            celebrationTimerFill.classList.remove('running');
-            void celebrationTimerFill.offsetWidth;
-            celebrationTimerFill.classList.add('running');
-        }
-
-        launchCelebrationConfetti();
-
-        celebrationTimeoutId = setTimeout(() => {
-            celebrationModal.classList.remove('show');
-            if (celebrationTimerFill) {
-                celebrationTimerFill.classList.remove('running');
-            }
-        }, durationMs);
-    }
+    const BOOKING_OPEN_MINUTES = 7 * 60;   // 07:00 صباحاً
+    const BOOKING_CLOSE_MINUTES = 21 * 60; // 09:00 مساءً
 
     function isBookingWindowOpen(dateObj = new Date()) {
         const currentMinutes = dateObj.getHours() * 60 + dateObj.getMinutes();
         return currentMinutes >= BOOKING_OPEN_MINUTES && currentMinutes <= BOOKING_CLOSE_MINUTES;
-    }
-
-    const form = document.getElementById('bookingForm');
-    const ageInput = document.getElementById('age');
-    const guardianSection = document.getElementById('guardianSection');
-    const guardianNameInput = document.getElementById('guardianName');
-    const clinicSelect = document.getElementById('clinic');
-    const dayInput = document.getElementById('day');
-    const doctorSelect = document.getElementById('doctor');
-    const timeSelect = document.getElementById('timeSlot');
-    const insuranceSelect = document.getElementById('insurance');
-    const errorBox = document.getElementById('errorBox');
-    const successBox = document.getElementById('successBox');
-    const submitBtn = document.getElementById('submitBtn');
-
-    function normalizeContractsList(rawList) {
-        if (!Array.isArray(rawList)) return [...DEFAULT_CONTRACTS_LIST];
-        const cleaned = rawList
-            .map(item => {
-                if (typeof item === 'string') return item.trim();
-                if (item && typeof item === 'object') {
-                    return String(item.name || item.title || item.company_name || '').trim();
-                }
-                return '';
-            })
-            .filter(Boolean);
-        return Array.from(new Set(cleaned));
-    }
-
-    function getActiveContractsList() {
-        try {
-            const raw = localStorage.getItem(STORAGE_CONTRACTS_KEY);
-            if (raw !== null) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) {
-                    const normalized = normalizeContractsList(parsed);
-                    return normalized.length > 0 ? normalized : [...DEFAULT_CONTRACTS_LIST];
-                }
-            }
-        } catch (e) {}
-        return [...DEFAULT_CONTRACTS_LIST];
-    }
-
-    function syncInsuranceSelectOptions(keepSelectedValue = '') {
-        if (!insuranceSelect) return;
-        const prevVal = keepSelectedValue !== undefined && keepSelectedValue !== null && keepSelectedValue !== ''
-            ? keepSelectedValue
-            : insuranceSelect.value;
-
-        const contracts = getActiveContractsList();
-
-        insuranceSelect.innerHTML = '';
-
-        const placeholderOpt = document.createElement('option');
-        placeholderOpt.value = '';
-        placeholderOpt.disabled = true;
-        placeholderOpt.selected = true;
-        placeholderOpt.textContent = 'اختر جهة التعاقد...';
-        insuranceSelect.appendChild(placeholderOpt);
-
-        contracts.forEach(companyName => {
-            const opt = document.createElement('option');
-            opt.value = companyName;
-            opt.textContent = companyName;
-            if (prevVal && prevVal === companyName) {
-                opt.selected = true;
-                placeholderOpt.selected = false;
-            }
-            insuranceSelect.appendChild(opt);
-        });
-    }
-
-    window.addEventListener('storage', function(event) {
-        if (event.key === STORAGE_CONTRACTS_KEY) {
-            syncInsuranceSelectOptions(insuranceSelect ? insuranceSelect.value : '');
-        } else if (
-            event.key === STORAGE_SCHEDULE_KEY ||
-            event.key === STORAGE_LIMITS_KEY ||
-            event.key === STORAGE_APOLOGIES_KEY
-        ) {
-            applyLatestScheduleToUI(false);
-        }
-    });
-
-    function isAnySelectFocused() {
-        const active = document.activeElement;
-        return active === clinicSelect || active === doctorSelect || active === timeSelect || active === insuranceSelect;
     }
 
     function enforceBookingWindowState() {
@@ -1026,6 +619,7 @@
             } else if (el.dataset.prevDisabled === '1') {
                 el.disabled = true;
             } else {
+                // استعادة حالة التفعيل للعيادة وباقي الحقول (مع الحفاظ على منطق الطبيب والموعد)
                 if (el.id !== 'doctor' && el.id !== 'timeSlot') {
                     el.disabled = false;
                 }
@@ -1033,7 +627,7 @@
         });
 
         if (isOpen) {
-            if (clinicSelect.value && !isAnySelectFocused()) {
+            if (clinicSelect.value) {
                 populateDoctorsForSelectedClinic(doctorSelect.value, timeSelect.value);
             }
             if (errorBox.dataset.windowClosed === '1') {
@@ -1046,6 +640,19 @@
             errorBox.dataset.windowClosed = '1';
         }
     }
+
+
+    const form = document.getElementById('bookingForm');
+    const ageInput = document.getElementById('age');
+    const guardianSection = document.getElementById('guardianSection');
+    const guardianNameInput = document.getElementById('guardianName');
+    const clinicSelect = document.getElementById('clinic');
+    const dayInput = document.getElementById('day');
+    const doctorSelect = document.getElementById('doctor');
+    const timeSelect = document.getElementById('timeSlot');
+    const errorBox = document.getElementById('errorBox');
+    const successBox = document.getElementById('successBox');
+    const submitBtn = document.getElementById('submitBtn');
 
     function isQuadName(nameStr) {
         const parts = String(nameStr || '')
@@ -1317,20 +924,12 @@
         updateLockIndicators();
     }
 
-    function applyLatestScheduleToUI(force = false) {
-        if (!force && isAnySelectFocused()) {
-            pendingUiSync = true;
-            return;
-        }
-        pendingUiSync = false;
-
+    function applyLatestScheduleToUI() {
         const prevClinic = clinicSelect.value;
         const prevDoc = doctorSelect.value;
         const prevTime = timeSelect.value;
-        const prevInsurance = insuranceSelect ? insuranceSelect.value : '';
 
         syncClinicSelectOptions(prevClinic);
-        syncInsuranceSelectOptions(prevInsurance);
 
         if (clinicSelect.value) {
             populateDoctorsForSelectedClinic(prevDoc, prevTime);
@@ -1340,64 +939,48 @@
         updateLockIndicators();
     }
 
-    [clinicSelect, doctorSelect, timeSelect, insuranceSelect].forEach(sel => {
-        if (!sel) return;
-        sel.addEventListener('blur', function() {
-            setTimeout(() => {
-                if (pendingUiSync && !isAnySelectFocused()) {
-                    applyLatestScheduleToUI(false);
-                }
-            }, 120);
-        });
-    });
+    async function syncSettingsFromSupabase() {
+        try {
+            const { data, error } = await supabaseClient
+                .from('clinic_settings')
+                .select('schedule_json, limits_json, apologies_json')
+                .eq('id', 'main_schedule_config')
+                .maybeSingle();
 
-    function computeTodayCountsFromBookings(bookingsList) {
+            if (!error && data && data.schedule_json) {
+                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(data.schedule_json));
+                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(data.limits_json || {}));
+                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(data.apologies_json || {}));
+            }
+        } catch (e) {}
+
+        applyLatestScheduleToUI();
+    }
+
+    async function refreshTodaySlotCounts() {
         const todayName = getTodayArabicName();
+        const { data, error } = await supabaseClient
+            .from('clinic_bookings')
+            .select('doctor_name, appointment_time, status')
+            .eq('appointment_day', todayName);
+
+        if (error) {
+            console.warn('Could not refresh today slot counts:', error.message);
+            return;
+        }
+
         const counts = {};
-        (bookingsList || []).forEach(row => {
+        (data || []).forEach(row => {
             if (row.status === 'ملغي') return;
-            if (row.appointment_day !== todayName) return;
             const doc = row.doctor_name;
             const slot = row.appointment_time;
             if (!doc || !slot) return;
             const key = `${doc}__${slot}`;
             counts[key] = (counts[key] || 0) + 1;
         });
-        return counts;
-    }
 
-    async function syncFromLocalServer() {
-        try {
-            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_init&t=${Date.now()}`, {
-                cache: 'no-store'
-            });
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            const result = await resp.json();
-
-            if (result && result.ok) {
-                const s = result.settings || {};
-                if (s.schedule && typeof s.schedule === 'object' && Object.keys(s.schedule).length > 0) {
-                    localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(s.schedule));
-                }
-                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(s.limits || {}));
-                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(s.apologies || {}));
-
-                const serverContracts =
-                    result.contracts ||
-                    result.insurance_companies ||
-                    s.contracts ||
-                    s.insurance_companies;
-                if (Array.isArray(serverContracts) && serverContracts.length > 0) {
-                    localStorage.setItem(STORAGE_CONTRACTS_KEY, JSON.stringify(normalizeContractsList(serverContracts)));
-                }
-
-                todayBookingsCountBySlot = computeTodayCountsFromBookings(result.bookings || []);
-            }
-        } catch (e) {
-            console.warn('Local server sync fallback:', e.message);
-        }
-
-        applyLatestScheduleToUI(false);
+        todayBookingsCountBySlot = counts;
+        applyLatestScheduleToUI();
     }
 
     function updateLiveClock() {
@@ -1429,7 +1012,6 @@
 
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
-    setInterval(syncFromLocalServer, 15000);
 
     clinicSelect.addEventListener('change', function() {
         populateDoctorsForSelectedClinic('', '');
@@ -1453,6 +1035,36 @@
             errorBox.style.display = 'none';
         }
     });
+
+    window.addEventListener('storage', function(event) {
+        if (
+            event.key === STORAGE_SCHEDULE_KEY ||
+            event.key === STORAGE_LIMITS_KEY ||
+            event.key === STORAGE_APOLOGIES_KEY
+        ) {
+            applyLatestScheduleToUI();
+            refreshTodaySlotCounts();
+        }
+    });
+
+    supabaseClient
+        .channel('ibn_sina_schedule_sync')
+        .on('broadcast', { event: 'schedule_updated' }, (payload) => {
+            if (payload?.payload?.schedule) {
+                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(payload.payload.schedule));
+                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(payload.payload.limits || {}));
+                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(payload.payload.apologies || {}));
+            }
+            applyLatestScheduleToUI();
+            refreshTodaySlotCounts();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, () => {
+            syncSettingsFromSupabase();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_bookings' }, () => {
+            refreshTodaySlotCounts();
+        })
+        .subscribe();
 
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -1537,7 +1149,8 @@
         const originalBtnText = submitBtn.textContent;
         submitBtn.textContent = 'جاري تسجيل الحجز...';
 
-        await syncFromLocalServer();
+        await syncSettingsFromSupabase();
+        await refreshTodaySlotCounts();
 
         if (isDoctorApologized(clinicSelect.value, doctorSelect.value, todayName)) {
             submitBtn.disabled = false;
@@ -1574,56 +1187,40 @@
             notes: combinedNotes
         };
 
-        try {
-            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=create_booking`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                body: JSON.stringify({ action: 'create_booking', booking: payload })
-            });
-            const data = await resp.json();
+        const { error } = await supabaseClient
+            .from('clinic_bookings')
+            .insert([payload]);
 
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
 
-            if (!resp.ok || !data.ok) {
-                errorBox.textContent = data.error === 'BOOKING_WINDOW_CLOSED'
-                    ? 'الحجز الإلكتروني متاح يومياً من الساعة 7:00 صباحاً حتى 9:00 مساءً فقط.'
-                    : 'تعذر حفظ الحجز على السيرفر، يرجى المحاولة مرة أخرى.';
-                errorBox.style.display = 'block';
-                errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
-        } catch (err) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText;
-            errorBox.textContent = 'تعذر الاتصال بالسيرفر المحلي، يرجى التأكد من تشغيل خدمة الموقع.';
+        if (error) {
+            console.error('Supabase Error:', error);
+            errorBox.textContent = 'تعذر حفظ الحجز في قاعدة البيانات، يرجى المحاولة مرة أخرى.';
             errorBox.style.display = 'block';
             errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
-        const confirmedMsg = `تم تسجيل حجزك ليوم ${todayName} بنجاح، وسيتواصل معك فريق الاستقبال لتأكيد الموعد.`;
-        successBox.textContent = confirmedMsg;
+        successBox.textContent = `تم تسجيل حجزك ليوم ${todayName} بنجاح، وسيتواصل معك فريق الاستقبال لتأكيد الموعد.`;
         successBox.style.display = 'block';
-        showCenterCelebration(confirmedMsg, 3000);
+        successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
         form.reset();
         toggleGuardianField();
         dayInput.value = getTodayArabicName();
         syncClinicSelectOptions('');
-        syncInsuranceSelectOptions('');
         resetDoctorAndTime();
-        await syncFromLocalServer();
+        await refreshTodaySlotCounts();
     });
 
     (async function initPage() {
         toggleGuardianField();
         syncClinicSelectOptions('');
-        syncInsuranceSelectOptions('');
-        await syncFromLocalServer();
+        await syncSettingsFromSupabase();
+        await refreshTodaySlotCounts();
     })();
 </script>
 
 </body>
 </html>
-```[cite: 9]
