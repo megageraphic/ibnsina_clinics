@@ -1,0 +1,19 @@
+$date = Get-Date -Format "yyyy-MM-dd_HH-mm"
+$backupDir = "D:\IbnSina_Backups"
+$tempDir = "$env:TEMP\IbnSina_Stage_$date"
+$zipFile = "$backupDir\IbnSina_Clinic_Backup_$date.zip"
+
+New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+New-Item -ItemType Directory -Force -Path "$tempDir\Site" | Out-Null
+New-Item -ItemType Directory -Force -Path "$tempDir\Data" | Out-Null
+
+Copy-Item "C:\inetpub\wwwroot\ibnsina_reception\*" "$tempDir\Site" -Recurse -Force
+Copy-Item "C:\IbnSina_LocalStore\*" "$tempDir\Data" -Recurse -Force
+
+Compress-Archive -Path "$tempDir\*" -DestinationPath $zipFile -Force
+Remove-Item $tempDir -Recurse -Force
+
+# حذف النسخ الأقدم من 60 يوماً تلقائياً
+Get-ChildItem $backupDir -Filter "IbnSina_Clinic_Backup_*.zip" |
+    Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-60) } |
+    Remove-Item -Force

@@ -1,0 +1,9 @@
+schtasks /create /tn "IbnSina_Backup_12PM" /tr "D:\Backups\IbnSina_Reception\backup_ibnsina.bat" /sc daily /st 12:00 /ru "SYSTEM" /rl HIGHEST /f
+
+
+schtasks /create /tn "IbnSina_Backup_05PM" /tr "D:\Backups\IbnSina_Reception\backup_ibnsina.bat" /sc daily /st 17:00 /ru "SYSTEM" /rl HIGHEST /f
+
+
+
+
+schtasks /create /tn "IbnSina_Backup_11PM" /tr "D:\Backups\IbnSina_Reception\backup_ibnsina.bat" /sc daily /st 23:00 /ru "SYSTEM" /rl HIGHEST /f

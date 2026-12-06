@@ -4,11 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة متابعة الاستقبال والانتظار - عيادات مستشفى ابن سينا التخصصية</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
     <style>
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root {
             --primary-red: #E30613;
             --dark-red: #B8000B;
@@ -106,8 +134,8 @@
         }
 
         .live-pill {
-            background: #FFF0F1;
-            color: var(--primary-red);
+            background: #DCFCE7;
+            color: #166534;
             font-size: 0.8rem;
             font-weight: 800;
             padding: 4px 10px;
@@ -152,6 +180,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
         }
 
         .btn-red {
@@ -186,9 +215,21 @@
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 15px;
             margin-bottom: 18px;
+        }
+
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .stat-card {
@@ -227,6 +268,43 @@
 
         .stat-card.pending .num { color: #D97706; }
         .stat-card.confirmed .num { color: #16A34A; }
+
+        .stat-card.cancelled {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+        }
+
+        .stat-card.cancelled h3 {
+            color: #991B1B;
+        }
+
+        .cancelled-stat-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .cancelled-icon-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #DC2626;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1;
+            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.25);
+        }
+
+        .stat-card.cancelled .num {
+            margin-top: 0;
+            color: #DC2626;
+        }
 
         .waiting-board-box {
             background: #FFFBEB;
@@ -277,6 +355,32 @@
             padding: 1px 7px;
             border-radius: 6px;
             font-weight: 800;
+        }
+
+        .search-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            max-width: 420px;
+            padding: 9px 14px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background: #ffffff;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-red);
         }
 
         .table-responsive {
@@ -547,7 +651,7 @@
             height: 22px;
             vertical-align: middle;
         }
-    
+
         .auth-overlay {
             position: fixed;
             inset: 0;
@@ -579,18 +683,16 @@
         .auth-field input:focus { border-color: var(--primary-red); }
         .auth-error { display: none; background: #FEE2E2; color: var(--primary-red); font-size: 0.84rem; font-weight: 800; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; }
         .btn-login { width: 100%; background: var(--primary-red); color: #ffffff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
-        .btn-logout { background: #F3F4F6; color: var(--primary-black); border: 1px solid #CBD5E1; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-
+        .btn-logout { background: #F3F4F6; color: var(--primary-black); border: 1px solid #CBD5E1; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     </style>
 </head>
 <body>
-
 
 <div class="auth-overlay" id="authOverlay" style="display:none;">
     <form class="auth-card" onsubmit="handleLoginSubmit(event, 'reception_booking')">
         <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
         <h2>تسجيل الدخول للاستقبال والانتظار</h2>
-        <p>أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة الاستقبال</p>
+        <p>استخدم نفس اسم المستخدم وكلمة المرور الخاصة بدخول البوابة الرئيسية</p>
         <div class="auth-field">
             <label for="loginUsername">اسم المستخدم</label>
             <input type="text" id="loginUsername" autocomplete="username" required>
@@ -600,7 +702,10 @@
             <input type="password" id="loginPassword" autocomplete="current-password" required>
         </div>
         <div class="auth-error" id="authError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
-        <button type="submit" class="btn-login">دخول</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn-login" style="flex:1;">دخول</button>
+            <a href="home.html" class="btn-logout">العودة إلى home</a>
+        </div>
     </form>
 </div>
 
@@ -610,7 +715,7 @@
         <h2>غير مصرح بالوصول</h2>
         <p id="accessDeniedMsg">هذا الحساب لا يملك صلاحية فتح هذه الصفحة.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <a href="index.html" class="btn-login" style="text-decoration:none; display:inline-block; width:auto;">العودة لبوابة الدخول</a>
+            <a href="home.html" class="btn-login" style="text-decoration:none; display:inline-block; width:auto;">العودة إلى home</a>
             <button type="button" class="btn-logout" onclick="logoutAuth('reception_booking')">تبديل الحساب</button>
         </div>
     </div>
@@ -622,24 +727,20 @@
             <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
             <div class="brand-title">
                 <h1>لوحة متابعة الاستقبال والانتظار</h1>
-                <span>عيادات مستشفى ابن سينا التخصصية - العاشر من رمضان | احتفاظ تلقائي بآخر 3 أيام وحذف اليوم الرابع</span>
+                <span>عيادات مستشفى ابن سينا التخصصية - العاشر من رمضان</span>
             </div>
         </div>
 
         <div class="staff-bar">
             <label for="staffName">اسم الموظف:</label>
             <input type="text" id="staffName" placeholder="اكتب اسمك..." oninput="saveStaffName()">
-            <span class="live-pill">جاري الربط اللحظي...</span>
+            <span class="live-pill" id="livePill">متصل بالسيرفر المحلي</span>
             <span class="sync-meta" id="lastSyncTime">آخر تحديث: --:--:--</span>
         </div>
 
         <div class="action-buttons">
-            <select id="bookingDayFilter" onchange="onDayFilterChange()" title="اختر اليوم المحفوظ (آخر 3 أيام)" style="padding:9px 12px; border:1.5px solid #DCDFE4; border-radius:10px; font-weight:800; font-size:0.88rem; background:#fff; color:#111; cursor:pointer;">
-                <option value="today">حجوزات اليوم</option>
-            </select>
+            <a href="home.html" class="btn btn-outline">العودة إلى home</a>
             <button class="btn btn-red" onclick="fetchBookings(false)">تحديث الآن</button>
-            <button class="btn btn-black" onclick="exportToCSV('selected')">تصدير Excel (اليوم المحدد)</button>
-            <button class="btn btn-outline" onclick="exportToCSV('all3')">تصدير الـ 3 أيام</button>
             <button type="button" class="btn-logout" onclick="logoutAuth('reception_booking')">خروج</button>
         </div>
     </div>
@@ -649,7 +750,6 @@
         <button class="btn btn-black" style="padding: 5px 12px; font-size: 0.82rem;" onclick="hideNewOrderToast()">إخفاء</button>
     </div>
 
-    <!-- الإحصائيات -->
     <div class="stats-grid">
         <div class="stat-card" onclick="showAllStatuses()">
             <h3>إجمالي اليوم</h3>
@@ -663,9 +763,15 @@
             <h3>تم التأكيد</h3>
             <div class="num" id="statConfirmed">0</div>
         </div>
+        <div class="stat-card cancelled" onclick="setStatusView('ملغي')" title="عرض الحالات الملغاة">
+            <h3>ملغي</h3>
+            <div class="cancelled-stat-row">
+                <span class="cancelled-icon-badge" aria-hidden="true">✕</span>
+                <div class="num" id="statCancelled">0</div>
+            </div>
+        </div>
     </div>
 
-    <!-- صفحة الانتظار المباشرة -->
     <div id="waitingScreenSection" class="waiting-board-box">
         <div class="waiting-board-header">
             <h2>صفحة الانتظار المباشرة (حالات الانتظار)</h2>
@@ -679,7 +785,10 @@
         </div>
     </div>
 
-    <!-- جدول الحجوزات -->
+    <div class="search-toolbar">
+        <input type="text" id="bookingSearchInput" class="search-input" placeholder="بحث بالاسم، التليفون، العيادة، الطبيب، أو رقم الكشف..." oninput="renderTable()">
+    </div>
+
     <div class="table-responsive">
         <table>
             <thead>
@@ -705,26 +814,36 @@
     </div>
 
     <div class="footer-credit">
-        <a href="https://megagraphic.cloud" target="_blank">
+        <a href="https://megacraphic.cloud" target="_blank">
             <img src="100.png" alt="Mega Graphic">
             <span>تصميم وتطوير ميجا جيرافيك</span>
         </a>
     </div>
 </div>
 
-<!-- مكتبة Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-    const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const LOCAL_API_ENDPOINT = 'local_api.asp';
 
     let allBookings = [];
+    let knownBookingIds = new Set();
+    let isFirstLoad = true;
     let isUserInteracting = false;
     let currentStatusView = 'قيد الانتظار';
     let lastMidnightPurgeDate = localStorage.getItem('ibn_sina_last_midnight_purge') || '';
-    const liveStatusEl = document.querySelector('.live-pill');
+    const liveStatusEl = document.getElementById('livePill');
+
+    function setConnectionBadge(connected) {
+        if (!liveStatusEl) return;
+        if (connected) {
+            liveStatusEl.textContent = 'متصل بالسيرفر المحلي (تحديث تلقائي)';
+            liveStatusEl.style.background = '#DCFCE7';
+            liveStatusEl.style.color = '#166534';
+        } else {
+            liveStatusEl.textContent = 'تعذر الاتصال بالسيرفر المحلي';
+            liveStatusEl.style.background = '#FFF0F1';
+            liveStatusEl.style.color = '#E30613';
+        }
+    }
 
     function isMinorAge(ageVal) {
         if (ageVal === '' || ageVal === null || ageVal === undefined) return false;
@@ -758,19 +877,6 @@
             .replace(/'/g, '&#39;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
-    }
-
-    function setRealtimeBadge(state) {
-        if (!liveStatusEl) return;
-        if (state === 'SUBSCRIBED') {
-            liveStatusEl.textContent = 'لحظي سريع (Realtime متصل)';
-            liveStatusEl.style.background = '#DCFCE7';
-            liveStatusEl.style.color = '#166534';
-        } else {
-            liveStatusEl.textContent = 'تحديث يدوي / جاري الربط';
-            liveStatusEl.style.background = '#FFF0F1';
-            liveStatusEl.style.color = '#E30613';
-        }
     }
 
     function getStaffName() {
@@ -857,90 +963,21 @@
         return records;
     }
 
-    let allSaved3DaysBookings = [];
-    let selectedDayKey = 'today';
-
     function getLocalDateKey(dateInput) {
         const d = dateInput ? new Date(dateInput) : new Date();
         if (Number.isNaN(d.getTime())) return new Date().toLocaleDateString('en-CA');
-        return d.toLocaleDateString('en-CA'); // YYYY-MM-DD بتوقيت الجهاز المحلي
+        return d.toLocaleDateString('en-CA');
     }
 
-    function getLastThreeDayKeys() {
-        const keys = [];
-        for (let i = 0; i < 3; i++) {
-            const d = new Date();
-            d.setDate(d.getDate() - i);
-            keys.push(getLocalDateKey(d));
-        }
-        return keys; // [اليوم, أمس, أول أمس]
-    }
-
-    function formatArabicDayLabel(dateKey) {
-        const keys = getLastThreeDayKeys();
-        const d = new Date(dateKey + 'T00:00:00');
-        const dateFormatted = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric' });
-        if (dateKey === keys[0]) return `اليوم (${dateFormatted})`;
-        if (dateKey === keys[1]) return `أمس (${dateFormatted})`;
-        if (dateKey === keys[2]) return `أول أمس (${dateFormatted})`;
-        return dateFormatted;
-    }
-
-    function refreshDayFilterDropdown() {
-        const select = document.getElementById('bookingDayFilter');
-        if (!select) return;
-        const keys = getLastThreeDayKeys();
-        const prevVal = select.value || selectedDayKey || keys[0];
-
-        select.innerHTML = keys.map(k => {
-            const count = allSaved3DaysBookings.filter(b => getLocalDateKey(b.created_at) === k).length;
-            return `<option value="${k}">${formatArabicDayLabel(k)} — (${count})</option>`;
-        }).join('') + `<option value="all_3_days">كل الـ 3 أيام المحفوظة (${allSaved3DaysBookings.length})</option>`;
-
-        if ([...keys, 'all_3_days'].includes(prevVal)) {
-            select.value = prevVal;
-        } else {
-            select.value = keys[0];
-        }
-        selectedDayKey = select.value;
-    }
-
-    function applySelectedDayFilter() {
-        const keys = getLastThreeDayKeys();
-        if (selectedDayKey === 'today') {
-            selectedDayKey = keys[0];
-        }
-        if (selectedDayKey === 'all_3_days') {
-            allBookings = [...allSaved3DaysBookings];
-        } else {
-            allBookings = allSaved3DaysBookings.filter(b => getLocalDateKey(b.created_at) === selectedDayKey);
-        }
-    }
-
-    function onDayFilterChange() {
-        const select = document.getElementById('bookingDayFilter');
-        selectedDayKey = select ? select.value : getLastThreeDayKeys()[0];
-        applySelectedDayFilter();
-        updateStats();
-        renderWaitingScreen();
-        renderTable();
-    }
-
-    async function purgeBookingsOlderThanThreeDays() {
-        // الاحتفاظ بآخر 3 أيام فقط وحذف اليوم الرابع وما قبله تلقائياً
-        const cutoffDate = new Date();
-        cutoffDate.setHours(0, 0, 0, 0);
-        cutoffDate.setDate(cutoffDate.getDate() - 2); // بداية أول أمس (يحفظ: اليوم + أمس + أول أمس = 3 أيام)
-        const cutoffIso = cutoffDate.toISOString();
-
-        const { error } = await supabaseClient
-            .from('clinic_bookings')
-            .delete()
-            .lt('created_at', cutoffIso);
-
-        if (error) {
-            console.warn('3-day retention cleanup notice:', error.message);
-        }
+    async function saveBookingsListToServer(listToSave) {
+        const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=update_bookings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({ action: 'update_bookings', bookings: listToSave })
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const res = await resp.json();
+        if (!res || !res.ok) throw new Error(res?.error || 'SAVE_FAILED');
     }
 
     function checkMidnightAutoPurge() {
@@ -949,7 +986,7 @@
         if (lastMidnightPurgeDate !== todayKey) {
             lastMidnightPurgeDate = todayKey;
             localStorage.setItem('ibn_sina_last_midnight_purge', todayKey);
-            purgeBookingsOlderThanThreeDays().then(() => fetchBookings(true));
+            fetchBookings(true);
         }
     }
 
@@ -958,43 +995,70 @@
 
         const tbody = document.getElementById('bookingsTableBody');
         if (!silent) {
-            tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 25px;">جاري تحديث البيانات...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 25px;">جاري تحديث البيانات من السيرفر...</td></tr>';
         }
 
-        // تنظيف اليوم الرابع تلقائياً قبل جلب بيانات آخر 3 أيام
-        await purgeBookingsOlderThanThreeDays();
+        try {
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_init&t=${Date.now()}`, {
+                cache: 'no-store'
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const result = await resp.json();
+            if (!result || !result.ok) throw new Error('INVALID_RESPONSE');
 
-        const cutoffDate = new Date();
-        cutoffDate.setHours(0, 0, 0, 0);
-        cutoffDate.setDate(cutoffDate.getDate() - 2);
+            setConnectionBadge(true);
 
-        const { data, error } = await supabaseClient
-            .from('clinic_bookings')
-            .select('*')
-            .gte('created_at', cutoffDate.toISOString())
-            .order('created_at', { ascending: false });
+            const rawList = Array.isArray(result.bookings) ? result.bookings : [];
+            const cutoffDate = new Date();
+            cutoffDate.setHours(0, 0, 0, 0);
+            cutoffDate.setDate(cutoffDate.getDate() - 2);
 
-        if (error) {
-            console.error('Fetch Error:', error);
-            if (!silent) {
-                tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#E30613; padding: 25px;">حدث خطأ أثناء جلب البيانات: ${error.message}</td></tr>`;
+            const valid3Days = rawList.filter(b => {
+                const d = new Date(b.created_at);
+                return !Number.isNaN(d.getTime()) && d >= cutoffDate;
+            });
+
+            if (valid3Days.length !== rawList.length) {
+                try {
+                    await saveBookingsListToServer(valid3Days);
+                } catch (e) {}
             }
-            return;
-        }
 
-        allSaved3DaysBookings = assignQueueNumbers(data || []);
-        refreshDayFilterDropdown();
-        applySelectedDayFilter();
-        updateSyncClock();
-        updateStats();
-        renderWaitingScreen();
-        renderTable();
+            valid3Days.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            const numberedRecords = assignQueueNumbers(valid3Days);
+
+            const todayKey = getLocalDateKey(new Date());
+            allBookings = numberedRecords.filter(b => getLocalDateKey(b.created_at) === todayKey);
+
+            if (!isFirstLoad) {
+                const newest = allBookings.find(b => b.id && !knownBookingIds.has(b.id));
+                if (newest) {
+                    showNewOrderToast(newest.patient_name);
+                }
+            }
+            knownBookingIds = new Set(allBookings.map(b => b.id).filter(Boolean));
+            isFirstLoad = false;
+
+            updateSyncClock();
+            updateStats();
+            renderWaitingScreen();
+            renderTable();
+        } catch (error) {
+            console.error('Local Fetch Error:', error);
+            setConnectionBadge(false);
+            if (!silent) {
+                tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#E30613; padding: 25px;">تعذر جلب البيانات من السيرفر المحلي: ${error.message}</td></tr>`;
+            }
+        }
     }
 
     function updateStats() {
         document.getElementById('statTotal').textContent = allBookings.length;
         document.getElementById('statPending').textContent = allBookings.filter(b => (b.status || 'قيد الانتظار') === 'قيد الانتظار').length;
         document.getElementById('statConfirmed').textContent = allBookings.filter(b => b.status === 'تم التأكيد').length;
+        const cancelledCount = allBookings.filter(b => b.status === 'ملغي').length;
+        const cancelledEl = document.getElementById('statCancelled');
+        if (cancelledEl) cancelledEl.textContent = cancelledCount;
     }
 
     function renderWaitingScreen() {
@@ -1043,7 +1107,7 @@
     }
 
     async function copySingleField(id, fieldKey, el, isButton = true) {
-        const row = allBookings.find(b => b.id === id);
+        const row = allBookings.find(b => String(b.id) === String(id));
         if (!row) return;
 
         let textToCopy = '';
@@ -1095,14 +1159,28 @@
     function renderTable() {
         const tbody = document.getElementById('bookingsTableBody');
         const currentStaff = getStaffName();
+        const searchTerm = (document.getElementById('bookingSearchInput')?.value || '').trim().toLowerCase();
 
         const filtered = allBookings.filter(b => {
             const currentStatus = b.status || 'قيد الانتظار';
-            return !currentStatusView || currentStatus === currentStatusView;
+            if (currentStatusView && currentStatus !== currentStatusView) return false;
+            if (!searchTerm) return true;
+
+            const haystack = [
+                b.patient_name,
+                b.phone,
+                b.insurance_type,
+                b.clinic,
+                b.doctor_name,
+                b.appointment_time,
+                b.queue_number
+            ].map(v => String(v ?? '').toLowerCase()).join(' ');
+
+            return haystack.includes(searchTerm);
         });
 
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 25px;">لا توجد حجوزات للعرض حالياً</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 25px;">لا توجد حجوزات مطابقة للعرض حالياً</td></tr>';
             return;
         }
 
@@ -1184,99 +1262,67 @@
         });
     }
 
+    async function mutateBookingOnServer(id, mutatorFn) {
+        const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_init&t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const latest = await resp.json();
+        const list = Array.isArray(latest.bookings) ? latest.bookings : [];
+        const idx = list.findIndex(b => String(b.id) === String(id));
+        if (idx === -1) throw new Error('الحجز غير موجود');
+
+        const updatedRecord = mutatorFn({ ...list[idx] });
+        if (!updatedRecord) return;
+
+        list[idx] = updatedRecord;
+        await saveBookingsListToServer(list);
+        await fetchBookings(true);
+    }
+
     async function updateGuardianName(id, newGuardianVal) {
-        const row = allBookings.find(b => b.id === id);
-        if (!row) return;
         const staff = getStaffName();
-
-        if (row.locked_by && row.locked_by !== staff) {
-            alert(`لا يمكن التعديل؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
-            renderTable();
-            return;
+        try {
+            await mutateBookingOnServer(id, (row) => {
+                if (row.locked_by && row.locked_by !== staff) {
+                    alert(`لا يمكن التعديل؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
+                    return null;
+                }
+                row.notes = buildUpdatedNotesWithGuardian(row.notes, newGuardianVal);
+                row.updated_by = staff;
+                row.updated_at = new Date().toISOString();
+                return row;
+            });
+        } catch (err) {
+            alert('تعذر حفظ اسم ولي الأمر: ' + err.message);
         }
-
-        const nowIso = new Date().toISOString();
-        const updatedNotes = buildUpdatedNotesWithGuardian(row.notes, newGuardianVal);
-
-        const { error } = await supabaseClient
-            .from('clinic_bookings')
-            .update({
-                notes: updatedNotes,
-                updated_by: staff,
-                updated_at: nowIso
-            })
-            .eq('id', id);
-
-        if (error) {
-            alert('تعذر حفظ اسم ولي الأمر: ' + error.message);
-            return;
-        }
-
-        row.notes = updatedNotes;
-        row.updated_by = staff;
-        row.updated_at = nowIso;
-        renderWaitingScreen();
-        renderTable();
     }
 
     async function toggleClaim(id, shouldClaim) {
         const staff = getStaffName();
         const nowIso = new Date().toISOString();
-
-        if (shouldClaim) {
-            const { data: currentRow, error: readErr } = await supabaseClient
-                .from('clinic_bookings')
-                .select('locked_by')
-                .eq('id', id)
-                .single();
-
-            if (readErr) {
-                alert('تعذر التحقق من الحالة: ' + readErr.message);
-                return;
-            }
-
-            if (currentRow && currentRow.locked_by && currentRow.locked_by !== staff) {
-                alert(`هذه الحالة مستلمة حالياً بواسطة: ${currentRow.locked_by}`);
-                fetchBookings(true);
-                return;
-            }
-
-            const { data: updatedRows, error } = await supabaseClient
-                .from('clinic_bookings')
-                .update({
-                    locked_by: staff,
-                    locked_at: nowIso,
-                    updated_by: staff,
-                    updated_at: nowIso
-                })
-                .eq('id', id)
-                .is('locked_by', null)
-                .select();
-
-            if (error || !updatedRows || updatedRows.length === 0) {
-                alert('سبقك موظف آخر باستلام هذه الحالة في نفس اللحظة.');
-                fetchBookings(true);
-                return;
-            }
-        } else {
-            const { error } = await supabaseClient
-                .from('clinic_bookings')
-                .update({
-                    locked_by: null,
-                    locked_at: null,
-                    updated_by: staff,
-                    updated_at: nowIso
-                })
-                .eq('id', id)
-                .eq('locked_by', staff);
-
-            if (error) {
-                alert('تعذر إلغاء الاستلام: ' + error.message);
-                return;
-            }
+        try {
+            await mutateBookingOnServer(id, (row) => {
+                if (shouldClaim) {
+                    if (row.locked_by && row.locked_by !== staff) {
+                        alert(`هذه الحالة مستلمة حالياً بواسطة: ${row.locked_by}`);
+                        return null;
+                    }
+                    row.locked_by = staff;
+                    row.locked_at = nowIso;
+                } else {
+                    if (row.locked_by && row.locked_by !== staff) {
+                        alert(`الحالة مستلمة بواسطة: ${row.locked_by}`);
+                        return null;
+                    }
+                    row.locked_by = null;
+                    row.locked_at = null;
+                }
+                row.updated_by = staff;
+                row.updated_at = nowIso;
+                return row;
+            });
+        } catch (err) {
+            alert('تعذر تحديث حالة الاستلام: ' + err.message);
         }
-
-        fetchBookings(true);
     }
 
     async function confirmBooking(id) {
@@ -1284,248 +1330,124 @@
     }
 
     async function updateQueueNumber(id, newQueueVal) {
-        const row = allBookings.find(b => b.id === id);
         const staff = getStaffName();
-
-        if (row && row.locked_by && row.locked_by !== staff) {
-            alert(`لا يمكن التعديل؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
-            renderTable();
-            return;
-        }
-
         const parsedNum = Number(newQueueVal);
         if (!parsedNum || parsedNum < 1) return;
 
-        const nowIso = new Date().toISOString();
-
-        const { error } = await supabaseClient
-            .from('clinic_bookings')
-            .update({
-                queue_number: parsedNum,
-                updated_by: staff,
-                updated_at: nowIso
-            })
-            .eq('id', id);
-
-        if (error) {
-            console.warn('Queue update notice:', error.message);
+        try {
+            await mutateBookingOnServer(id, (row) => {
+                if (row.locked_by && row.locked_by !== staff) {
+                    alert(`لا يمكن التعديل؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
+                    return null;
+                }
+                row.queue_number = parsedNum;
+                row.updated_by = staff;
+                row.updated_at = new Date().toISOString();
+                return row;
+            });
+        } catch (err) {
+            console.warn('Queue update notice:', err.message);
         }
-
-        if (row) {
-            row.queue_number = parsedNum;
-            row.updated_by = staff;
-            row.updated_at = nowIso;
-        }
-        renderWaitingScreen();
-        renderTable();
     }
 
     async function changeBookingStatus(id, newStatus) {
-        const row = allBookings.find(b => b.id === id);
         const staff = getStaffName();
-
-        if (row && row.locked_by && row.locked_by !== staff) {
-            alert(`لا يمكن تغيير الحالة؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
-            renderTable();
-            return;
-        }
-
         const nowIso = new Date().toISOString();
-
-        const { error } = await supabaseClient
-            .from('clinic_bookings')
-            .update({
-                status: newStatus,
-                updated_by: staff,
-                updated_at: nowIso,
-                locked_by: null,
-                locked_at: null
-            })
-            .eq('id', id);
-
-        if (error) {
-            alert('تعذر تحديث حالة الحجز: ' + error.message);
-            fetchBookings(true);
-            return;
+        try {
+            await mutateBookingOnServer(id, (row) => {
+                if (row.locked_by && row.locked_by !== staff) {
+                    alert(`لا يمكن تغيير الحالة؛ الحالة مستلمة بواسطة: ${row.locked_by}`);
+                    return null;
+                }
+                row.status = newStatus;
+                row.updated_by = staff;
+                row.updated_at = nowIso;
+                row.locked_by = null;
+                row.locked_at = null;
+                return row;
+            });
+        } catch (err) {
+            alert('تعذر تحديث حالة الحجز: ' + err.message);
         }
-
-        if (row) {
-            row.status = newStatus;
-            row.updated_by = staff;
-            row.updated_at = nowIso;
-            row.locked_by = null;
-        }
-        updateStats();
-        renderWaitingScreen();
-        renderTable();
     }
-
-    function exportToCSV(mode = 'selected') {
-        const keys = getLastThreeDayKeys();
-        const targetList = mode === 'all3'
-            ? allSaved3DaysBookings
-            : allBookings;
-
-        if (!targetList || targetList.length === 0) {
-            alert('لا توجد بيانات لتصديرها في النطاق المحدد حالياً.');
-            return;
-        }
-
-        const headers = ['تاريخ التسجيل', 'رقم الحجز في الكشف', 'اسم المريض', 'التليفون', 'التعاقد / الشركة', 'السن', 'ولي الأمر', 'العيادة', 'اليوم', 'الطبيب', 'الموعد', 'الحالة', 'آخر تعديل بواسطة'];
-        const rows = targetList.map(b => [
-            getLocalDateKey(b.created_at),
-            b.queue_number ?? '',
-            b.patient_name,
-            b.phone,
-            b.insurance_type,
-            b.age,
-            isMinorAge(b.age) ? extractGuardianFromNotes(b.notes) : '',
-            b.clinic,
-            b.appointment_day,
-            b.doctor_name,
-            b.appointment_time,
-            b.status || 'قيد الانتظار',
-            b.updated_by || ''
-        ]);
-
-        const csvContent = '\uFEFF' + [headers, ...rows]
-            .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
-            .join('\n');
-
-        const fileLabel = mode === 'all3'
-            ? `اخر-3-ايام-${keys[2]}-الى-${keys[0]}`
-            : (selectedDayKey === 'all_3_days' ? `اخر-3-ايام-${keys[0]}` : (selectedDayKey || keys[0]));
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `حجوزات-ابن-سينا-${fileLabel}.csv`;
-        link.click();
-    }
-
-    function applyInsertFast(newRow) {
-        if (!newRow || !newRow.id) return;
-        if (allSaved3DaysBookings.some(b => b.id === newRow.id)) return;
-
-        const rowDateKey = getLocalDateKey(newRow.created_at);
-        if (newRow.queue_number === null || newRow.queue_number === undefined || newRow.queue_number === '') {
-            const sameSlotCount = allSaved3DaysBookings.filter(b =>
-                getLocalDateKey(b.created_at) === rowDateKey &&
-                b.clinic === newRow.clinic &&
-                b.appointment_day === newRow.appointment_day &&
-                b.doctor_name === newRow.doctor_name
-            ).length;
-            newRow.queue_number = sameSlotCount + 1;
-        }
-
-        allSaved3DaysBookings.unshift(newRow);
-        refreshDayFilterDropdown();
-        applySelectedDayFilter();
-        updateSyncClock();
-        updateStats();
-        renderWaitingScreen();
-        showNewOrderToast(newRow.patient_name);
-        if (!isUserInteracting) renderTable();
-    }
-
-    function applyUpdateFast(updatedRow) {
-        if (!updatedRow || !updatedRow.id) return;
-        const idx = allSaved3DaysBookings.findIndex(b => b.id === updatedRow.id);
-        if (idx === -1) return;
-
-        allSaved3DaysBookings[idx] = { ...allSaved3DaysBookings[idx], ...updatedRow };
-        refreshDayFilterDropdown();
-        applySelectedDayFilter();
-        updateSyncClock();
-        updateStats();
-        renderWaitingScreen();
-        if (!isUserInteracting) renderTable();
-    }
-
-    function applyDeleteFast(deletedRow) {
-        if (!deletedRow || !deletedRow.id) return;
-        allSaved3DaysBookings = allSaved3DaysBookings.filter(b => b.id !== deletedRow.id);
-        refreshDayFilterDropdown();
-        applySelectedDayFilter();
-        updateSyncClock();
-        updateStats();
-        renderWaitingScreen();
-        if (!isUserInteracting) renderTable();
-    }
-
-    supabaseClient
-        .channel('clinic_bookings_fast_lane')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'clinic_bookings' }, (payload) => {
-            applyInsertFast(payload.new);
-        })
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'clinic_bookings' }, (payload) => {
-            applyUpdateFast(payload.new);
-        })
-        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'clinic_bookings' }, (payload) => {
-            applyDeleteFast(payload.old);
-        })
-        .subscribe((status) => {
-            setRealtimeBadge(status);
-        });
-
 
     const PORTAL_USERS_KEY = 'ibn_sina_portal_users_v1';
     const PORTAL_SESSION_KEY = 'ibn_sina_portal_active_session_v1';
-    const SETTINGS_DOC_ID = 'main_schedule_config';
 
-    const DEFAULT_ADMIN_ACCOUNT = {
-        id: 'user_admin_default',
-        name: 'مدير النظام (الأدمن)',
-        username: 'admin',
-        password: '987',
-        role: 'admin',
-        permissions: ['bookings_count', 'schedule_manager', 'reception_booking']
-    };
+    async function hashPasswordSha256(plainPassword) {
+        const text = String(plainPassword || '');
+        if (!text) return '';
+        try {
+            if (window.crypto && window.crypto.subtle) {
+                const msgBuffer = new TextEncoder().encode(text);
+                const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        } catch (e) {}
+        return 'plain:' + text;
+    }
+
+    async function verifyUserPassword(userObj, inputPassword) {
+        const cleanInput = String(inputPassword || '');
+        if (!userObj || !cleanInput) return false;
+
+        const computedHash = await hashPasswordSha256(cleanInput);
+        if (userObj.passwordHash) {
+            if (userObj.passwordHash === computedHash) return true;
+            if (userObj.passwordHash === 'plain:' + cleanInput) return true;
+        }
+        if (userObj.password !== undefined && userObj.password !== null && String(userObj.password) !== '') {
+            return String(userObj.password) === cleanInput;
+        }
+        return false;
+    }
 
     function getPortalUsersCached() {
         try {
             const raw = localStorage.getItem(PORTAL_USERS_KEY);
             const arr = raw ? JSON.parse(raw) : [];
-            const list = Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
-            if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                list.unshift(DEFAULT_ADMIN_ACCOUNT);
-            }
-            return list;
+            return Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
         } catch (e) {
-            return [DEFAULT_ADMIN_ACCOUNT];
+            return [];
         }
     }
 
-    async function refreshPortalUsersFromDb() {
+    async function refreshPortalUsersFromServer() {
         try {
-            const { data, error } = await supabaseClient
-                .from('clinic_settings')
-                .select('apologies_json')
-                .eq('id', SETTINGS_DOC_ID)
-                .maybeSingle();
-
-            if (!error && data && data.apologies_json && Array.isArray(data.apologies_json.__portal_users)) {
-                const list = data.apologies_json.__portal_users.filter(u => u && u.username);
-                if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                    list.unshift(DEFAULT_ADMIN_ACCOUNT);
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_users&t=${Date.now()}`, { cache: 'no-store' });
+            if (resp.ok) {
+                const res = await resp.json();
+                if (res && res.ok && Array.isArray(res.users)) {
+                    const list = res.users.filter(u => u && u.username);
+                    localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
+                    return list;
                 }
-                localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
-                return list;
             }
         } catch (e) {}
         return getPortalUsersCached();
     }
 
-    function getCurrentPortalUser() {
+    function readRawSession() {
         try {
-            const raw = sessionStorage.getItem(PORTAL_SESSION_KEY);
-            if (!raw) return null;
-            const sess = JSON.parse(raw);
-            const users = getPortalUsersCached();
-            return users.find(u => u.id === sess.id || u.username === sess.username) || null;
-        } catch (e) {
-            return null;
-        }
+            const rawLocal = localStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawLocal) return JSON.parse(rawLocal);
+        } catch (e) {}
+        try {
+            const rawSession = sessionStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawSession) return JSON.parse(rawSession);
+        } catch (e) {}
+        return null;
+    }
+
+    function getCurrentPortalUser() {
+        const sess = readRawSession();
+        if (!sess) return null;
+        const users = getPortalUsersCached();
+        return users.find(u =>
+            (sess.id && u.id === sess.id) ||
+            (sess.username && u.username && u.username.toLowerCase() === String(sess.username).toLowerCase())
+        ) || null;
     }
 
     function userHasPagePermission(user, permKey) {
@@ -1555,7 +1477,7 @@
             if (dashboard) dashboard.style.display = 'none';
             if (deniedBox) deniedBox.style.display = 'flex';
             if (deniedMsg) {
-                deniedMsg.textContent = `الحساب (${user.name} - ${user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة.`;
+                deniedMsg.textContent = `الحساب (${user.name || user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة من إدارة الصلاحيات.`;
             }
             return { authenticated: true, allowed: false, user };
         }
@@ -1579,12 +1501,19 @@
         const p = (document.getElementById('loginPassword')?.value || '').trim();
         const errEl = document.getElementById('authError');
 
-        await refreshPortalUsersFromDb();
+        await refreshPortalUsersFromServer();
         const users = getPortalUsersCached();
-        const matched = users.find(item =>
-            item.username.toLowerCase() === u.toLowerCase() &&
-            String(item.password) === p
-        );
+
+        let matched = null;
+        for (const item of users) {
+            if (item.username.toLowerCase() === u.toLowerCase()) {
+                const okPass = await verifyUserPassword(item, p);
+                if (okPass) {
+                    matched = item;
+                    break;
+                }
+            }
+        }
 
         if (!matched) {
             if (errEl) {
@@ -1602,21 +1531,19 @@
             return;
         }
 
-        sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({
+        const payload = JSON.stringify({
             id: matched.id,
             username: matched.username
-        }));
+        });
+        localStorage.setItem(PORTAL_SESSION_KEY, payload);
+        sessionStorage.setItem(PORTAL_SESSION_KEY, payload);
         if (errEl) errEl.style.display = 'none';
         applyPageGuardUI(requiredPermKey);
-        if (typeof syncSettingsFromSupabase === 'function' && typeof loadCounts === 'function') {
-            await syncSettingsFromSupabase();
-            await loadCounts();
-        } else if (typeof fetchBookings === 'function') {
-            await fetchBookings(false);
-        }
+        await fetchBookings(false);
     }
 
     function logoutAuth(requiredPermKey) {
+        localStorage.removeItem(PORTAL_SESSION_KEY);
         sessionStorage.removeItem(PORTAL_SESSION_KEY);
         const pInput = document.getElementById('loginPassword');
         if (pInput) pInput.value = '';
@@ -1624,9 +1551,15 @@
     }
 
     (async function initReceptionGuard() {
-        await refreshPortalUsersFromDb();
+        await refreshPortalUsersFromServer();
         const state = applyPageGuardUI('reception_booking');
         setInterval(checkMidnightAutoPurge, 30000);
+        setInterval(() => {
+            const cur = getCurrentPortalUser();
+            if (cur && userHasPagePermission(cur, 'reception_booking')) {
+                fetchBookings(true);
+            }
+        }, 5000);
         syncWaitingButtonState();
         getStaffName();
         if (state.authenticated && state.allowed) {
@@ -1637,3 +1570,4 @@
 
 </body>
 </html>
+```[cite: 15]
