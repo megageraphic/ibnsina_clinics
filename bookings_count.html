@@ -4,10 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>متابعة وتعديل حدود الحجوزات والمتبقي - عيادات مستشفى ابن سينا التخصصية</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root {
             --primary-red: #E30613;
             --dark-red: #B8000B;
@@ -86,15 +115,45 @@
         }
 
         .live-pill {
-            background: #FFF0F1;
-            color: var(--primary-red);
+            background: #DCFCE7;
+            color: #166534;
             font-size: 0.82rem;
             font-weight: 800;
             padding: 6px 12px;
             border-radius: 20px;
         }
 
-        .btn-الرجوع {
+        .export-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #F9FAFB;
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: 1.5px solid #E2E5EA;
+        }
+
+        .date-picker-input,
+        .filter-select {
+            padding: 6px 10px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary-black);
+            background: #ffffff;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .date-picker-input:focus,
+        .filter-select:focus {
+            border-color: var(--primary-red);
+        }
+
+        .btn-home,
+        .btn-back {
             background: #FFF0F1;
             color: var(--primary-red);
             border: 1.5px solid rgba(227, 6, 19, 0.25);
@@ -107,18 +166,63 @@
             align-items: center;
             gap: 6px;
             transition: all 0.2s ease;
+            cursor: pointer;
         }
 
-        .btn-home:hover {
+        .btn-home:hover,
+        .btn-back:hover {
             background: var(--primary-red);
             color: #ffffff;
             border-color: var(--primary-red);
         }
 
-        .btn-home svg {
+        .btn-home svg,
+        .btn-back svg,
+        .btn-export svg {
             width: 17px;
             height: 17px;
             fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .btn-export {
+            background: #15803D;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-export:hover {
+            background: #166534;
+        }
+
+        .btn-export-secondary {
+            background: #ffffff;
+            color: #111111;
+            border: 1.5px solid #CBD5E1;
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-export-secondary:hover {
+            background: #111111;
+            color: #ffffff;
+            border-color: #111111;
         }
 
         .btn-refresh {
@@ -188,7 +292,7 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
         }
 
         .table-responsive {
@@ -279,7 +383,7 @@
             height: 22px;
             vertical-align: middle;
         }
-    
+
         .auth-overlay {
             position: fixed;
             inset: 0;
@@ -313,10 +417,14 @@
         .btn-login { width: 100%; background: var(--primary-red); color: #ffffff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
         .btn-logout { background: #F3F4F6; color: var(--primary-black); border: 1px solid #CBD5E1; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
 
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .container { box-shadow: none; border: none; max-width: 100%; padding: 10px; }
+            .header-actions, .filter-select, .btn-export-secondary, .btn-export, .btn-refresh, .btn-logout, .btn-back { display: none !important; }
+        }
     </style>
 </head>
 <body>
-
 
 <div class="auth-overlay" id="authOverlay" style="display:none;">
     <form class="auth-card" onsubmit="handleLoginSubmit(event, 'bookings_count')">
@@ -334,9 +442,9 @@
         <div class="auth-error" id="authError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="submit" class="btn-login" style="flex:1;">دخول</button>
-            <a href="index.html" class="btn-home" style="justify-content:center;" title="الرجوع إلى الرئيسية">
+            <a href="home.html" class="btn-home" style="justify-content:center;" title="الرجوع إلى الرئيسية">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.172 2.293 12.88a1 1 0 1 0 1.414 1.414L5 13.001V20a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6.999l1.293 1.293a1 1 0 0 0 1.414-1.414L12 3.172z"/></svg>
-                <span>Home</span>
+                <span>الرئيسية</span>
             </a>
         </div>
     </form>
@@ -348,9 +456,9 @@
         <h2>غير مصرح بالوصول</h2>
         <p id="accessDeniedMsg">هذا الحساب لا يملك صلاحية فتح هذه الصفحة.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <a href="index.html" class="btn-login" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; width:auto;">
+            <a href="home.html" class="btn-login" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; width:auto;">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3.172 2.293 12.88a1 1 0 1 0 1.414 1.414L5 13.001V20a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6.999l1.293 1.293a1 1 0 0 0 1.414-1.414L12 3.172z"/></svg>
-                <span>العودة لبوابة الدخول</span>
+                <span>العودة إلى الرئيسية</span>
             </a>
             <button type="button" class="btn-logout" onclick="logoutAuth('bookings_count')">تبديل الحساب</button>
         </div>
@@ -368,10 +476,26 @@
         </div>
 
         <div class="header-actions">
-            <span class="live-pill" id="liveBadge">جاري الربط اللحظي...</span>
-            <a href="home.html" class="btn-الرجوع" title="الرجوع إلى الصفحة الرئيسية">
+            <span class="live-pill" id="liveBadge">متصل بالسيرفر المحلي</span>
+
+            <div class="export-group">
+                <input type="date" id="exportDatePicker" class="date-picker-input" title="اختر التاريخ المطلوب تصديره">
+                <button type="button" class="btn-export-secondary" onclick="exportBookingsExcel('by_date')" title="تصدير حجوزات التاريخ المحدد">
+                    <span>تصدير التاريخ المحدد</span>
+                </button>
+                <button type="button" class="btn-export" onclick="exportBookingsExcel('all')" title="تصدير جميع الأيام المحفوظة إلى ملف Excel/CSV">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8.5 17.5l2.1-3-2-3h1.7l1.2 1.9 1.2-1.9h1.7l-2 3 2.1 3h-1.7l-1.3-2-1.3 2H8.5z"/>
+                    </svg>
+                    <span>تصدير كل الأيام</span>
+                </button>
+            </div>
+
+            <button type="button" class="btn-export-secondary" onclick="window.print()" title="طباعة ملخص اليوم">🖨️ طباعة</button>
+
+            <a href="home.html" class="btn-back" title="الرجوع إلى الصفحة الرئيسية">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.172 2.293 12.88a1 1 0 1 0 1.414 1.414L5 13.001V20a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6.999l1.293 1.293a1 1 0 0 0 1.414-1.414L12 3.172z"/></svg>
-                <span>الرجوع</span>
+                <span>الرئيسية</span>
             </a>
             <button type="button" class="btn-refresh" onclick="syncAndReload()">تحديث الآن</button>
             <button type="button" class="btn-logout" onclick="logoutAuth('bookings_count')">خروج</button>
@@ -396,7 +520,12 @@
     </div>
 
     <div class="section-title">
-        <span>الحجوزات المحددة (متزامن لحظياً مع لوحة إدارة الأطباء والمواعيد)</span>
+        <span>الحجوزات المحددة (متزامن مع السيرفر المحلي ولوحة إدارة الأطباء والمواعيد)</span>
+        <select id="statusFilterSelect" class="filter-select" onchange="loadCounts()" title="فلترة الحجوزات المحددة">
+            <option value="all">كل الحالات</option>
+            <option value="open">متاح للحجز فقط</option>
+            <option value="closed">مغلق / معتذر فقط</option>
+        </select>
     </div>
     <div class="table-responsive">
         <table>
@@ -418,7 +547,7 @@
     </div>
 
     <div class="section-title">
-        <span>جميع أطباء ومواعيد اليوم (متزامن لحظياً مع لوحة إدارة الأطباء والاعتذارات)</span>
+        <span>جميع أطباء ومواعيد اليوم (متزامن مع السيرفر المحلي ولوحة إدارة الأطباء والاعتذارات)</span>
     </div>
     <div class="table-responsive">
         <table>
@@ -445,11 +574,8 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-    const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const LOCAL_API_ENDPOINT = 'local_api.asp';
 
     const STORAGE_SCHEDULE_KEY = 'ibn_sina_custom_clinics_schedule';
     const STORAGE_LIMITS_KEY = 'ibn_sina_custom_doctor_limits';
@@ -594,6 +720,22 @@
         }
     };
 
+    let cachedAllBookings = [];
+
+    function setLocalServerBadge(connected) {
+        const badge = document.getElementById('liveBadge');
+        if (!badge) return;
+        if (connected) {
+            badge.textContent = 'متصل بالسيرفر المحلي';
+            badge.style.background = '#DCFCE7';
+            badge.style.color = '#166534';
+        } else {
+            badge.textContent = 'تعذر الاتصال بالسيرفر المحلي';
+            badge.style.background = '#FFF0F1';
+            badge.style.color = '#E30613';
+        }
+    }
+
     function getActiveSchedule() {
         try {
             const raw = localStorage.getItem(STORAGE_SCHEDULE_KEY);
@@ -625,22 +767,6 @@
         } catch (e) {
             return false;
         }
-    }
-
-    async function syncSettingsFromSupabase() {
-        try {
-            const { data } = await supabaseClient
-                .from('clinic_settings')
-                .select('schedule_json, limits_json, apologies_json')
-                .eq('id', 'main_schedule_config')
-                .maybeSingle();
-
-            if (data && data.schedule_json) {
-                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(data.schedule_json));
-                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(data.limits_json || {}));
-                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(data.apologies_json || {}));
-            }
-        } catch (e) {}
     }
 
     function getDoctorLimit(docName, clinicName = '', dayName = '') {
@@ -679,36 +805,83 @@
         return arabicDaysMap[new Date().getDay()];
     }
 
+    function getLocalDateKey(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        if (Number.isNaN(d.getTime())) return new Date().toLocaleDateString('en-CA');
+        return d.toLocaleDateString('en-CA');
+    }
+
+    function initExportDatePicker() {
+        const picker = document.getElementById('exportDatePicker');
+        if (picker && !picker.value) {
+            picker.value = getLocalDateKey(new Date());
+        }
+    }
+
+    async function fetchServerInitData() {
+        const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_init&t=${Date.now()}`, {
+            cache: 'no-store'
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const result = await resp.json();
+        if (!result || !result.ok) throw new Error('INVALID_RESPONSE');
+        return result;
+    }
+
+    async function syncSettingsFromLocalServer() {
+        try {
+            const result = await fetchServerInitData();
+            setLocalServerBadge(true);
+
+            const s = result.settings || {};
+            if (s.schedule && typeof s.schedule === 'object' && Object.keys(s.schedule).length > 0) {
+                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(s.schedule));
+            }
+            localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(s.limits || {}));
+            localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(s.apologies || {}));
+            cachedAllBookings = Array.isArray(result.bookings) ? result.bookings : [];
+            return result;
+        } catch (e) {
+            setLocalServerBadge(false);
+            return null;
+        }
+    }
+
     async function syncAndReload() {
-        await syncSettingsFromSupabase();
+        await syncSettingsFromLocalServer();
         await loadCounts();
+        showToast('تم تحديث البيانات من السيرفر المحلي!');
     }
 
     async function loadCounts() {
         const todayName = getTodayArabicName();
+        const todayDateKey = getLocalDateKey(new Date());
         const dateText = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
         document.getElementById('todayHeaderBadge').textContent = `عيادات مستشفى ابن سينا التخصصية - ${todayName} (${dateText})`;
 
         const clinicsSchedule = getActiveSchedule();
 
-        const { data, error } = await supabaseClient
-            .from('clinic_bookings')
-            .select('clinic, doctor_name, appointment_time, status')
-            .eq('appointment_day', todayName);
-
-        if (error) {
-            document.getElementById('limitedSlotsBody').innerHTML = `<tr><td colspan="7" style="text-align:center; color:#E30613;">خطأ في تحميل البيانات: ${error.message}</td></tr>`;
-            return;
+        let bookingsList = cachedAllBookings;
+        if (!Array.isArray(bookingsList) || bookingsList.length === 0) {
+            const initData = await syncSettingsFromLocalServer();
+            bookingsList = initData && Array.isArray(initData.bookings) ? initData.bookings : [];
         }
 
-        const activeBookings = (data || []).filter(r => r.status !== 'ملغي');
+        const todayBookings = bookingsList.filter(r => {
+            if (r.status === 'ملغي') return false;
+            if (r.created_at) {
+                return getLocalDateKey(r.created_at) === todayDateKey || r.appointment_day === todayName;
+            }
+            return r.appointment_day === todayName;
+        });
+
         const countsMap = {};
-        activeBookings.forEach(r => {
+        todayBookings.forEach(r => {
             const key = `${r.clinic || ''}__${r.doctor_name || ''}__${r.appointment_time || ''}`;
             countsMap[key] = (countsMap[key] || 0) + 1;
         });
 
-        let totalBookedAll = activeBookings.length;
+        let totalBookedAll = todayBookings.length;
         let totalLimitedBooked = 0;
         let totalLimitedRemaining = 0;
 
@@ -757,11 +930,19 @@
         document.getElementById('limitedSlotsBooked').textContent = totalLimitedBooked;
         document.getElementById('limitedSlotsRemaining').textContent = totalLimitedRemaining;
 
+        const filterMode = document.getElementById('statusFilterSelect')?.value || 'all';
+        const filteredLimitedRows = limitedRows.filter(item => {
+            const isClosed = item.apologizedToday || item.remaining === 0;
+            if (filterMode === 'open') return !isClosed;
+            if (filterMode === 'closed') return isClosed;
+            return true;
+        });
+
         const limitedBody = document.getElementById('limitedSlotsBody');
-        if (limitedRows.length === 0) {
-            limitedBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 18px;">لا توجد حجوزات محددة اليوم (${todayName})</td></tr>`;
+        if (filteredLimitedRows.length === 0) {
+            limitedBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 18px;">لا توجد حجوزات مطابقة للفلتر اليوم (${todayName})</td></tr>`;
         } else {
-            limitedBody.innerHTML = limitedRows.map(item => {
+            limitedBody.innerHTML = filteredLimitedRows.map(item => {
                 const isClosed = item.apologizedToday || item.remaining === 0;
                 const statusLabel = item.apologizedToday
                     ? '🚫 معتذر اليوم'
@@ -808,106 +989,185 @@
         }
     }
 
-    window.addEventListener('storage', function(event) {
-        if (
-            event.key === STORAGE_SCHEDULE_KEY ||
-            event.key === STORAGE_LIMITS_KEY ||
-            event.key === STORAGE_APOLOGIES_KEY
-        ) {
-            loadCounts();
-            showToast('تم استلام تحديث من لوحة إدارة الأطباء والمواعيد!');
-        }
-    });
+    async function exportBookingsExcel(scope = 'all') {
+        try {
+            const initData = await syncSettingsFromLocalServer();
+            const sourceList = (initData && Array.isArray(initData.bookings))
+                ? initData.bookings
+                : cachedAllBookings;
 
-    supabaseClient
-        .channel('ibn_sina_schedule_sync')
-        .on('broadcast', { event: 'schedule_updated' }, (payload) => {
-            if (payload?.payload?.schedule) {
-                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(payload.payload.schedule));
-                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(payload.payload.limits || {}));
-                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(payload.payload.apologies || {}));
-            }
-            loadCounts();
-            showToast('تم استلام تحديث لحظي من لوحة إدارة الأطباء والمواعيد!');
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, () => {
-            syncAndReload();
-            showToast('تم تحديث الجدول والحدود تلقائياً من قاعدة البيانات!');
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_bookings' }, () => {
-            loadCounts();
-        })
-        .subscribe((status) => {
-            const badge = document.getElementById('liveBadge');
-            if (status === 'SUBSCRIBED') {
-                badge.textContent = ' متصل';
-                badge.style.background = '#DCFCE7';
-                badge.style.color = '#166534';
+            const todayDateKey = getLocalDateKey(new Date());
+            const picker = document.getElementById('exportDatePicker');
+            const selectedDateKey = (picker && picker.value) ? picker.value : todayDateKey;
+
+            let rowsToExport = [];
+            if (scope === 'by_date') {
+                if (!selectedDateKey) {
+                    alert('يرجى اختيار التاريخ أولاً من خانة التاريخ.');
+                    return;
+                }
+                rowsToExport = sourceList.filter(r => r.created_at && getLocalDateKey(r.created_at) === selectedDateKey);
             } else {
-                badge.textContent = 'تحديث يدوي / جاري الربط';
-                badge.style.background = '#FFF0F1';
-                badge.style.color = '#E30613';
+                rowsToExport = [...sourceList];
             }
-        });
 
+            if (!rowsToExport || rowsToExport.length === 0) {
+                alert(scope === 'by_date'
+                    ? `لا توجد حجوزات مسجلة بتاريخ (${selectedDateKey}) لتصديرها.`
+                    : 'لا توجد حجوزات محفوظة في السيرفر لتصديرها.');
+                return;
+            }
+
+            rowsToExport.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+            const headers = [
+                'م',
+                'تاريخ التسجيل',
+                'وقت التسجيل',
+                'رقم الكشف',
+                'اسم المريض',
+                'رقم التليفون',
+                'السن',
+                'جهة التعاقد / التأمين',
+                'العيادة',
+                'اليوم',
+                'الطبيب',
+                'الموعد',
+                'حالة الحجز',
+                'المستلم بواسطة',
+                'آخر تعديل بواسطة',
+                'ملاحظات'
+            ];
+
+            const csvRows = rowsToExport.map((b, idx) => {
+                const createdObj = b.created_at ? new Date(b.created_at) : null;
+                const dateStr = createdObj && !Number.isNaN(createdObj.getTime())
+                    ? getLocalDateKey(createdObj)
+                    : '';
+                const timeStr = createdObj && !Number.isNaN(createdObj.getTime())
+                    ? createdObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    : '';
+
+                return [
+                    idx + 1,
+                    dateStr,
+                    timeStr,
+                    b.queue_number ?? '',
+                    b.patient_name || '',
+                    b.phone || '',
+                    b.age ?? '',
+                    b.insurance_type || '',
+                    b.clinic || '',
+                    b.appointment_day || '',
+                    b.doctor_name || '',
+                    b.appointment_time || '',
+                    b.status || 'قيد الانتظار',
+                    b.locked_by || '',
+                    b.updated_by || '',
+                    b.notes || ''
+                ];
+            });
+
+            const csvContent = '\uFEFF' + [headers, ...csvRows]
+                .map(row => row.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','))
+                .join('\r\n');
+
+            const suffix = scope === 'by_date' ? `تاريخ-${selectedDateKey}` : `جميع-الايام-${todayDateKey}`;
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `حجوزات-عيادات-ابن-سينا-${suffix}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast(scope === 'by_date'
+                ? `تم تصدير حجوزات تاريخ ${selectedDateKey} بنجاح!`
+                : 'تم تصدير جميع الأيام بنجاح!');
+        } catch (err) {
+            alert('تعذر تصدير الملف: ' + err.message);
+        }
+    }
 
     const PORTAL_USERS_KEY = 'ibn_sina_portal_users_v1';
     const PORTAL_SESSION_KEY = 'ibn_sina_portal_active_session_v1';
-    const SETTINGS_DOC_ID = 'main_schedule_config';
 
-    const DEFAULT_ADMIN_ACCOUNT = {
-        id: 'user_admin_default',
-        name: 'مدير النظام (الأدمن)',
-        username: 'admin',
-        password: '987',
-        role: 'admin',
-        permissions: ['bookings_count', 'schedule_manager', 'reception_booking']
-    };
+    async function hashPasswordSha256(plainPassword) {
+        const text = String(plainPassword || '');
+        if (!text) return '';
+        try {
+            if (window.crypto && window.crypto.subtle) {
+                const msgBuffer = new TextEncoder().encode(text);
+                const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        } catch (e) {}
+        return 'plain:' + text;
+    }
+
+    async function verifyUserPassword(userObj, inputPassword) {
+        const cleanInput = String(inputPassword || '');
+        if (!userObj || !cleanInput) return false;
+
+        const computedHash = await hashPasswordSha256(cleanInput);
+        if (userObj.passwordHash) {
+            if (userObj.passwordHash === computedHash) return true;
+            if (userObj.passwordHash === 'plain:' + cleanInput) return true;
+        }
+        if (userObj.password !== undefined && userObj.password !== null && String(userObj.password) !== '') {
+            return String(userObj.password) === cleanInput;
+        }
+        return false;
+    }
 
     function getPortalUsersCached() {
         try {
             const raw = localStorage.getItem(PORTAL_USERS_KEY);
             const arr = raw ? JSON.parse(raw) : [];
-            const list = Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
-            if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                list.unshift(DEFAULT_ADMIN_ACCOUNT);
-            }
-            return list;
+            return Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
         } catch (e) {
-            return [DEFAULT_ADMIN_ACCOUNT];
+            return [];
         }
     }
 
-    async function refreshPortalUsersFromDb() {
+    async function refreshPortalUsersFromLocalServer() {
         try {
-            const { data, error } = await supabaseClient
-                .from('clinic_settings')
-                .select('apologies_json')
-                .eq('id', SETTINGS_DOC_ID)
-                .maybeSingle();
-
-            if (!error && data && data.apologies_json && Array.isArray(data.apologies_json.__portal_users)) {
-                const list = data.apologies_json.__portal_users.filter(u => u && u.username);
-                if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                    list.unshift(DEFAULT_ADMIN_ACCOUNT);
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_users&t=${Date.now()}`, { cache: 'no-store' });
+            if (resp.ok) {
+                const res = await resp.json();
+                if (res && res.ok && Array.isArray(res.users)) {
+                    const list = res.users.filter(u => u && u.username);
+                    localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
+                    return list;
                 }
-                localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
-                return list;
             }
         } catch (e) {}
         return getPortalUsersCached();
     }
 
-    function getCurrentPortalUser() {
+    function readRawSession() {
         try {
-            const raw = sessionStorage.getItem(PORTAL_SESSION_KEY);
-            if (!raw) return null;
-            const sess = JSON.parse(raw);
-            const users = getPortalUsersCached();
-            return users.find(u => u.id === sess.id || u.username === sess.username) || null;
-        } catch (e) {
-            return null;
-        }
+            const rawLocal = localStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawLocal) return JSON.parse(rawLocal);
+        } catch (e) {}
+        try {
+            const rawSession = sessionStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawSession) return JSON.parse(rawSession);
+        } catch (e) {}
+        return null;
+    }
+
+    function getCurrentPortalUser() {
+        const sess = readRawSession();
+        if (!sess) return null;
+        const users = getPortalUsersCached();
+        return users.find(u =>
+            (sess.id && u.id === sess.id) ||
+            (sess.username && u.username && u.username.toLowerCase() === String(sess.username).toLowerCase())
+        ) || null;
     }
 
     function userHasPagePermission(user, permKey) {
@@ -937,7 +1197,7 @@
             if (dashboard) dashboard.style.display = 'none';
             if (deniedBox) deniedBox.style.display = 'flex';
             if (deniedMsg) {
-                deniedMsg.textContent = `الحساب (${user.name} - ${user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة.`;
+                deniedMsg.textContent = `الحساب (${user.name || user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة من إدارة الصلاحيات.`;
             }
             return { authenticated: true, allowed: false, user };
         }
@@ -945,12 +1205,6 @@
         if (overlay) overlay.style.display = 'none';
         if (dashboard) dashboard.style.display = 'block';
         if (deniedBox) deniedBox.style.display = 'none';
-
-        const staffInput = document.getElementById('staffName');
-        if (staffInput && !staffInput.value.trim()) {
-            staffInput.value = user.name || user.username;
-            if (typeof saveStaffName === 'function') saveStaffName();
-        }
 
         return { authenticated: true, allowed: true, user };
     }
@@ -961,12 +1215,19 @@
         const p = (document.getElementById('loginPassword')?.value || '').trim();
         const errEl = document.getElementById('authError');
 
-        await refreshPortalUsersFromDb();
+        await refreshPortalUsersFromLocalServer();
         const users = getPortalUsersCached();
-        const matched = users.find(item =>
-            item.username.toLowerCase() === u.toLowerCase() &&
-            String(item.password) === p
-        );
+
+        let matched = null;
+        for (const item of users) {
+            if (item.username.toLowerCase() === u.toLowerCase()) {
+                const okPass = await verifyUserPassword(item, p);
+                if (okPass) {
+                    matched = item;
+                    break;
+                }
+            }
+        }
 
         if (!matched) {
             if (errEl) {
@@ -984,21 +1245,21 @@
             return;
         }
 
-        sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({
+        const payload = JSON.stringify({
             id: matched.id,
             username: matched.username
-        }));
+        });
+        localStorage.setItem(PORTAL_SESSION_KEY, payload);
+        sessionStorage.setItem(PORTAL_SESSION_KEY, payload);
         if (errEl) errEl.style.display = 'none';
         applyPageGuardUI(requiredPermKey);
-        if (typeof syncSettingsFromSupabase === 'function' && typeof loadCounts === 'function') {
-            await syncSettingsFromSupabase();
-            await loadCounts();
-        } else if (typeof fetchBookings === 'function') {
-            await fetchBookings(false);
-        }
+        initExportDatePicker();
+        await syncSettingsFromLocalServer();
+        await loadCounts();
     }
 
     function logoutAuth(requiredPermKey) {
+        localStorage.removeItem(PORTAL_SESSION_KEY);
         sessionStorage.removeItem(PORTAL_SESSION_KEY);
         const pInput = document.getElementById('loginPassword');
         if (pInput) pInput.value = '';
@@ -1006,12 +1267,20 @@
     }
 
     (async function init() {
-        await refreshPortalUsersFromDb();
+        initExportDatePicker();
+        await refreshPortalUsersFromLocalServer();
         const state = applyPageGuardUI('bookings_count');
         if (state.authenticated && state.allowed) {
-            await syncSettingsFromSupabase();
+            await syncSettingsFromLocalServer();
             await loadCounts();
         }
+        setInterval(async () => {
+            const cur = getCurrentPortalUser();
+            if (cur && userHasPagePermission(cur, 'bookings_count')) {
+                await syncSettingsFromLocalServer();
+                await loadCounts();
+            }
+        }, 10000);
     })();
 </script>
 

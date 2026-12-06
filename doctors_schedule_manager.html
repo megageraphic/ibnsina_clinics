@@ -4,10 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة إدارة الأطباء والمواعيد والاعتذارات - عيادات مستشفى ابن سينا التخصصية</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-SemiBold.ttf') format('truetype');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-Bold.ttf') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            src: url('fonts/Cairo-ExtraBold.ttf') format('truetype');
+            font-weight: 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root {
             --primary-red: #E30613;
             --dark-red: #B8000B;
@@ -47,7 +76,7 @@
             gap: 15px;
             padding-bottom: 18px;
             border-bottom: 2px solid #F0F0F0;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .brand-box {
@@ -103,6 +132,38 @@
             border-radius: 20px;
             background: #DCFCE7;
             color: #166534;
+        }
+
+        .audit-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .clipboard-pill {
+            display: none;
+            background: #E0E7FF;
+            color: #1E40AF;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .clipboard-pill.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .btn {
@@ -326,7 +387,7 @@
         .doctor-controls-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -633,12 +694,12 @@
             <img src="logo.png" alt="عيادات مستشفى ابن سينا التخصصية">
             <div class="brand-title">
                 <h1>إدارة مواعيد الأطباء والاعتذارات والحدود</h1>
-                <span>عيادات مستشفى ابن سينا التخصصية - تسميع مباشر في صفحة الحجز</span>
+                <span>عيادات مستشفى ابن سينا التخصصية</span>
             </div>
         </div>
 
         <div class="header-actions">
-            <span class="sync-status" id="syncStatusPill">متصل</span>
+            <span class="sync-status" id="syncStatusPill">متصل بالسيرفر المحلي</span>
             <div class="clock-box" id="liveClockBox">--:--:--</div>
             <button type="button" class="btn btn-outline" onclick="openAddClinicModal()">🏥 إضافة عيادة جديدة</button>
             <button type="button" class="btn btn-outline" onclick="goTopAndHome()" title="الرجوع لأعلى الصفحة والانتقال للرئيسية">⬆ الرئيسية</button>
@@ -646,7 +707,12 @@
         </div>
     </div>
 
-    <div id="saveToast" class="save-toast">تم حفظ التعديلات وتسميعها في صفحة الحجز فوراً!</div>
+    <div class="audit-strip">
+        <span id="lastAuditText">آخر تعديل: لا يوجد سجل تعديل حديث</span>
+        <span class="clipboard-pill" id="clipboardIndicator"></span>
+    </div>
+
+    <div id="saveToast" class="save-toast">تم حفظ التعديلات على السيرفر وتسميعها في صفحة الحجز فوراً!</div>
 
     <div class="specialties-grid" id="specialtiesGrid"></div>
 
@@ -672,7 +738,7 @@
 <div class="clinic-modal-backdrop" id="addClinicModalBackdrop" onclick="handleClinicBackdropClick(event)">
     <div class="clinic-modal-card" onclick="event.stopPropagation()">
         <h3>🏥 إضافة عيادة جديدة</h3>
-        <p>أدخل اسم العيادة الجديدة ليتم إضافتها وتحديدها ومزامنتها فوراً.</p>
+        <p>أدخل اسم العيادة الجديدة ليتم إضافتها وتحديدها وحفظها على السيرفر فوراً.</p>
         <form onsubmit="submitAddNewClinic(event)">
             <input type="text" id="newClinicNameInput" class="clinic-modal-input" placeholder="مثال: عيادة الأسنان" required>
             <div class="clinic-modal-actions">
@@ -683,18 +749,13 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-    const SUPABASE_URL = 'https://xktnvqeelonlhhoemvdo.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_fT5XWLhr9lsJ5v85PJSGuA_hA4eXR8b';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const DRIVE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-TWTe7mM3XBypIwa1svWNlcyiF4FIr1fxMp_zAox24aozUuhndh1s0LDQb6BVhAyt/exec';
+    const LOCAL_API_ENDPOINT = 'local_api.asp';
 
     const STORAGE_SCHEDULE_KEY = 'ibn_sina_custom_clinics_schedule';
     const STORAGE_LIMITS_KEY = 'ibn_sina_custom_doctor_limits';
     const STORAGE_APOLOGIES_KEY = 'ibn_sina_doctor_apologies';
-    const SETTINGS_DOC_ID = 'main_schedule_config';
+    const STORAGE_LAST_AUDIT_KEY = 'ibn_sina_schedule_last_audit_v1';
 
     const DEFAULT_CLINICS_SCHEDULE = {
         "عيادة الباطنة": {
@@ -843,6 +904,7 @@
     let currentLimits = loadLimitsFromStorage();
     let currentApologies = loadApologiesFromStorage();
     let activeSpecialty = Object.keys(currentSchedule)[0];
+    let copiedDoctorTemplate = null;
 
     function loadScheduleFromStorage() {
         try {
@@ -866,6 +928,56 @@
             if (raw) return JSON.parse(raw);
         } catch (e) {}
         return {};
+    }
+
+    function getActorDisplayName() {
+        const u = getCurrentPortalUser();
+        if (!u) return 'مستخدم';
+        return u.name || u.username || 'مستخدم';
+    }
+
+    function recordAuditEntry(actionSummary) {
+        const actor = getActorDisplayName();
+        const timeStr = new Date().toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+        const entry = {
+            text: `آخر تعديل: ${actionSummary} — بواسطة (${actor}) الساعة ${timeStr}`
+        };
+        try {
+            localStorage.setItem(STORAGE_LAST_AUDIT_KEY, JSON.stringify(entry));
+        } catch (e) {}
+        renderAuditStrip();
+    }
+
+    function renderAuditStrip() {
+        const el = document.getElementById('lastAuditText');
+        if (!el) return;
+        try {
+            const raw = localStorage.getItem(STORAGE_LAST_AUDIT_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.text) {
+                    el.textContent = parsed.text;
+                    return;
+                }
+            }
+        } catch (e) {}
+        el.textContent = 'آخر تعديل: لا يوجد سجل تعديل حديث';
+    }
+
+    function renderClipboardIndicator() {
+        const pill = document.getElementById('clipboardIndicator');
+        if (!pill) return;
+        if (!copiedDoctorTemplate) {
+            pill.classList.remove('visible');
+            pill.textContent = '';
+            return;
+        }
+        pill.classList.add('visible');
+        pill.textContent = `جدول منسوخ: ${copiedDoctorTemplate.sourceDoctor}`;
     }
 
     function isDayApologized(specialty, docName, day) {
@@ -903,144 +1015,114 @@
         return null;
     }
 
-    async function saveSettingsToDrive(payload) {
-        if (!DRIVE_APPS_SCRIPT_URL) return false;
-        try {
-            await fetch(DRIVE_APPS_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    action: 'save_settings',
-                    payload: payload
-                })
-            });
+    function isUserEditingForm() {
+        const active = document.activeElement;
+        if (!active) return false;
+        const tag = (active.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') {
             return true;
-        } catch (e) {
-            return false;
         }
+        const modal = document.getElementById('addClinicModalBackdrop');
+        if (modal && modal.classList.contains('open')) return true;
+        return false;
     }
 
-    async function fetchSettingsFromDrive() {
-        if (!DRIVE_APPS_SCRIPT_URL) return null;
-        try {
-            const res = await fetch(`${DRIVE_APPS_SCRIPT_URL}?t=${Date.now()}`, { method: 'GET' });
-            const json = await res.json();
-            if (json && json.ok && json.settings && json.settings.schedule_json && Object.keys(json.settings.schedule_json).length > 0) {
-                return json.settings;
-            }
-        } catch (e) {}
-        return null;
-    }
-
-    async function fetchUsersFromDrive() {
-        if (!DRIVE_APPS_SCRIPT_URL) return null;
-        try {
-            const res = await fetch(`${DRIVE_APPS_SCRIPT_URL}?t=${Date.now()}`, { method: 'GET' });
-            const json = await res.json();
-            if (json && json.ok && Array.isArray(json.users) && json.users.length > 0) {
-                return json.users;
-            }
-        } catch (e) {}
-        return null;
-    }
-
-    async function persistAndBroadcast(reasonText) {
+    async function persistToLocalServer(reasonText, auditSummary = '') {
         localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
         localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
         localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
 
-        await saveSettingsToDrive({
-            schedule_json: currentSchedule,
-            limits_json: currentLimits,
-            apologies_json: currentApologies
-        });
-
-        const toast = document.getElementById('saveToast');
-        if (toast) {
-            toast.textContent = reasonText || 'تم حفظ التعديلات وتسميعها في صفحة الحجز فوراً!';
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 2800);
+        if (auditSummary) {
+            recordAuditEntry(auditSummary);
         }
 
+        const pill = document.getElementById('syncStatusPill');
+        const toast = document.getElementById('saveToast');
+
         try {
-            const { data: existingRow } = await supabaseClient
-                .from('clinic_settings')
-                .select('apologies_json')
-                .eq('id', SETTINGS_DOC_ID)
-                .maybeSingle();
-
-            const mergedApologies = { ...currentApologies };
-            if (existingRow && existingRow.apologies_json && Array.isArray(existingRow.apologies_json.__portal_users)) {
-                mergedApologies.__portal_users = existingRow.apologies_json.__portal_users;
-            }
-
-            await supabaseClient
-                .from('clinic_settings')
-                .upsert({
-                    id: SETTINGS_DOC_ID,
-                    schedule_json: currentSchedule,
-                    limits_json: currentLimits,
-                    apologies_json: mergedApologies,
-                    updated_at: new Date().toISOString()
-                });
-        } catch (e) {}
-
-        if (scheduleChannel && isScheduleChannelSubscribed) {
-            scheduleChannel.send({
-                type: 'broadcast',
-                event: 'schedule_updated',
-                payload: {
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=save_settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'save_settings',
                     schedule: currentSchedule,
                     limits: currentLimits,
-                    apologies: currentApologies,
-                    updatedAt: Date.now()
-                }
-            }).catch(() => {});
+                    apologies: currentApologies
+                })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const res = await resp.json();
+            if (!res || !res.ok) throw new Error(res?.error || 'SAVE_FAILED');
+
+            if (pill) {
+                pill.textContent = 'متصل بالسيرفر المحلي';
+                pill.style.background = '#DCFCE7';
+                pill.style.color = '#166534';
+            }
+            if (toast) {
+                toast.textContent = reasonText || 'تم حفظ التعديلات على السيرفر وتسميعها في صفحة الحجز فوراً!';
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2800);
+            }
+        } catch (e) {
+            console.error('Local server save settings error:', e);
+            if (pill) {
+                pill.textContent = 'محفوظ محلياً فقط';
+                pill.style.background = '#FEF3C7';
+                pill.style.color = '#92400E';
+            }
+            if (toast) {
+                toast.textContent = 'تعذر الحفظ في ملف السيرفر، تم الحفظ في المتصفح مؤقتاً.';
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 3200);
+            }
         }
     }
 
-    async function syncInitialFromSupabase() {
-        const pill = document.getElementById('syncStatusPill');
-        const driveSettings = await fetchSettingsFromDrive();
-        if (driveSettings) {
-            currentSchedule = driveSettings.schedule_json;
-            currentLimits = driveSettings.limits_json || currentLimits;
-            currentApologies = driveSettings.apologies_json || currentApologies;
-            if (!Object.prototype.hasOwnProperty.call(currentSchedule, activeSpecialty)) {
-                activeSpecialty = Object.keys(currentSchedule)[0] || '';
-            }
-            localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
-            localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
-            localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
-            if (pill) pill.textContent = 'متصل (Google Drive)';
-            renderSpecialties();
-            renderDoctorsForSpecialty();
+    async function syncInitialFromLocalServer(forceRender = false) {
+        if (!forceRender && isUserEditingForm()) {
             return;
         }
 
+        const pill = document.getElementById('syncStatusPill');
         try {
-            const { data } = await supabaseClient
-                .from('clinic_settings')
-                .select('schedule_json, limits_json, apologies_json')
-                .eq('id', SETTINGS_DOC_ID)
-                .maybeSingle();
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_init&t=${Date.now()}`, {
+                cache: 'no-store'
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const result = await resp.json();
 
-            if (data && data.schedule_json && Object.keys(data.schedule_json).length > 0) {
-                currentSchedule = data.schedule_json;
-                currentLimits = data.limits_json || currentLimits;
-                currentApologies = data.apologies_json || currentApologies;
+            if (result && result.ok && result.settings) {
+                const s = result.settings;
+                if (s.schedule && typeof s.schedule === 'object' && Object.keys(s.schedule).length > 0) {
+                    currentSchedule = s.schedule;
+                    localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
+                }
+                if (s.limits && typeof s.limits === 'object') {
+                    currentLimits = s.limits;
+                    localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
+                }
+                if (s.apologies && typeof s.apologies === 'object') {
+                    currentApologies = s.apologies;
+                    localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
+                }
                 if (!Object.prototype.hasOwnProperty.call(currentSchedule, activeSpecialty)) {
                     activeSpecialty = Object.keys(currentSchedule)[0] || '';
                 }
-                localStorage.setItem(STORAGE_SCHEDULE_KEY, JSON.stringify(currentSchedule));
-                localStorage.setItem(STORAGE_LIMITS_KEY, JSON.stringify(currentLimits));
-                localStorage.setItem(STORAGE_APOLOGIES_KEY, JSON.stringify(currentApologies));
-                if (pill) pill.textContent = 'متصل (Supabase)';
-                renderSpecialties();
-                renderDoctorsForSpecialty();
+                if (pill) {
+                    pill.textContent = 'متصل بالسيرفر المحلي';
+                    pill.style.background = '#DCFCE7';
+                    pill.style.color = '#166534';
+                }
+
+                if (forceRender || !isUserEditingForm()) {
+                    renderSpecialties();
+                    renderDoctorsForSpecialty();
+                }
             }
-        } catch (e) {}
+        } catch (e) {
+            console.warn('Local server settings sync fallback:', e.message);
+        }
     }
 
     function renderSpecialties() {
@@ -1081,6 +1163,8 @@
         const doctorsObj = currentSchedule[activeSpecialty] || {};
         const docNames = Object.keys(doctorsObj);
 
+        renderClipboardIndicator();
+
         if (docNames.length === 0) {
             container.innerHTML = '<div style="text-align:center; padding:24px; color:#666;">لا يوجد أطباء مسجلون في هذا القسم. يمكنك إضافة دكتور جديد من الأعلى.</div>';
             return;
@@ -1095,8 +1179,9 @@
             const limitVal = currentLimits[docName] ?? '';
             const summaryLimit = getDoctorSummaryLimit(activeSpecialty, docName);
 
-            const escapedSpec = activeSpecialty.replace(/'/g, "\'");
-            const escapedDoc = docName.replace(/'/g, "\'");
+            const escapedSpec = activeSpecialty.replace(/'/g, "\\'");
+            const escapedDoc = docName.replace(/'/g, "\\'");
+            const canPasteHere = Boolean(copiedDoctorTemplate);
 
             const card = document.createElement('div');
             card.className = `doctor-card ${anyApology ? 'apology-active' : ''}`;
@@ -1109,7 +1194,7 @@
                 const dayLimitVal = getDayLimitValue(activeSpecialty, docName, day);
                 const hasDayLimit = dayLimitVal !== '' && Number(dayLimitVal) > 0;
                 const dayApologized = isDayApologized(activeSpecialty, docName, day);
-                const escapedDay = day.replace(/'/g, "\'");
+                const escapedDay = day.replace(/'/g, "\\'");
 
                 return `
                     <div class="day-slot-box ${slotsArr.length ? 'has-slots' : ''} ${dayApologized ? 'apology-day-box' : ''}">
@@ -1143,6 +1228,8 @@
                         ${summaryLimit ? `<span class="limit-status-tag">الحد المحدد: ${summaryLimit} حالات</span>` : ''}
                     </div>
                     <div class="doctor-controls-right">
+                        <button type="button" class="btn btn-outline" onclick="copyDoctorSchedule('${escapedSpec}', '${escapedDoc}')">📋 نسخ جدول</button>
+                        ${canPasteHere ? `<button type="button" class="btn btn-outline" style="border-color:#2563EB; color:#1E40AF;" onclick="pasteDoctorSchedule('${escapedSpec}', '${escapedDoc}')">📌 لصق الجدول</button>` : ''}
                         <div class="limit-box">
                             <label for="${limitInputId}">العدد المحدد:</label>
                             <input type="number" min="0" id="${limitInputId}" value="${limitVal}" placeholder="مفتوح">
@@ -1162,6 +1249,47 @@
 
             container.appendChild(card);
         });
+    }
+
+    function copyDoctorSchedule(specialty, docName) {
+        const { updatedDays, parsedLimit, dayLimits } = readDoctorFormValues(specialty, docName);
+        copiedDoctorTemplate = {
+            sourceDoctor: docName,
+            sourceSpecialty: specialty,
+            days: JSON.parse(JSON.stringify(updatedDays)),
+            parsedLimit,
+            dayLimits: { ...dayLimits }
+        };
+        renderDoctorsForSpecialty();
+        const toast = document.getElementById('saveToast');
+        if (toast) {
+            toast.textContent = `تم نسخ جدول وحدود (${docName}) — اختر طبيباً واضغط "لصق الجدول".`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2600);
+        }
+    }
+
+    async function pasteDoctorSchedule(specialty, targetDocName) {
+        if (!copiedDoctorTemplate) return;
+        const { newDocName } = readDoctorFormValues(specialty, targetDocName);
+        const daysCopy = JSON.parse(JSON.stringify(copiedDoctorTemplate.days || {}));
+        const limCopy = copiedDoctorTemplate.parsedLimit;
+        const dayLimCopy = { ...(copiedDoctorTemplate.dayLimits || {}) };
+
+        if (newDocName !== targetDocName) {
+            delete currentSchedule[specialty][targetDocName];
+            migrateDoctorApologies(specialty, targetDocName, newDocName);
+        }
+
+        currentSchedule[specialty][newDocName] = daysCopy;
+        applyDoctorLimitsToState(specialty, targetDocName, newDocName, limCopy, dayLimCopy);
+
+        renderSpecialties();
+        renderDoctorsForSpecialty();
+        await persistToLocalServer(
+            `تم لصق جدول (${copiedDoctorTemplate.sourceDoctor}) على (${newDocName}) وحفظه فوراً!`,
+            `لصق جدول ${copiedDoctorTemplate.sourceDoctor} على ${newDocName}`
+        );
     }
 
     function parseSlotsInput(rawVal) {
@@ -1257,11 +1385,19 @@
 
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await persistAndBroadcast(`تم حفظ بيانات (${newDocName}) وحدود الأيام وتسميعها في الحجز فوراً!`);
+        await persistToLocalServer(
+            `تم حفظ بيانات (${newDocName}) وحدود الأيام على السيرفر وتسميعها فوراً!`,
+            `حفظ جدول وحدود ${newDocName} في ${specialty}`
+        );
     }
 
     async function saveAllChanges() {
         const docNames = Object.keys(currentSchedule[activeSpecialty] || {});
+        const confirmed = confirm(
+            `تأكيد حفظ التعديلات الشاملة لتخصص (${activeSpecialty}) وعدد الأطباء (${docNames.length}) وتحديث صفحة الحجز؟`
+        );
+        if (!confirmed) return;
+
         docNames.forEach(docName => {
             const { updatedDays, parsedLimit, dayLimits, newDocName } = readDoctorFormValues(activeSpecialty, docName);
             if (newDocName !== docName) {
@@ -1274,7 +1410,10 @@
 
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await persistAndBroadcast('تم حفظ جميع التعديلات وحدود الأيام والاعتذارات وتسميعها في الحجز!');
+        await persistToLocalServer(
+            'تم حفظ جميع التعديلات وحدود الأيام والاعتذارات على السيرفر وتسميعها!',
+            `حفظ شامل لتخصص ${activeSpecialty} (${docNames.length} أطباء)`
+        );
     }
 
     async function toggleDayApology(specialty, docName, day) {
@@ -1287,7 +1426,10 @@
                 if (d !== day) currentApologies[`${specialty}__${docName}__${d}`] = true;
             });
             renderDoctorsForSpecialty();
-            await persistAndBroadcast(`تم إلغاء اعتذار (${docName}) ليوم ${day} وإتاحته في صفحة الحجز.`);
+            await persistToLocalServer(
+                `تم إلغاء اعتذار (${docName}) ليوم ${day} وإتاحته في صفحة الحجز.`,
+                `إلغاء اعتذار ${docName} (${day})`
+            );
             return;
         }
 
@@ -1299,10 +1441,11 @@
         }
 
         renderDoctorsForSpecialty();
-        await persistAndBroadcast(
+        await persistToLocalServer(
             nextState
                 ? `تم تسجيل اعتذار (${docName}) ليوم ${day} وتسميعه في صفحة الحجز.`
-                : `تم إلغاء اعتذار (${docName}) ليوم ${day} وإتاحته في صفحة الحجز.`
+                : `تم إلغاء اعتذار (${docName}) ليوم ${day} وإتاحته في صفحة الحجز.`,
+            nextState ? `تسجيل اعتذار ${docName} (${day})` : `إلغاء اعتذار ${docName} (${day})`
         );
     }
 
@@ -1324,7 +1467,10 @@
         input.value = '';
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await persistAndBroadcast(`تمت إضافة (${name}) إلى ${activeSpecialty}.`);
+        await persistToLocalServer(
+            `تمت إضافة (${name}) إلى ${activeSpecialty}.`,
+            `إضافة دكتور ${name} إلى ${activeSpecialty}`
+        );
     }
 
     async function deleteDoctorFromSpecialty(specialty, docName) {
@@ -1339,7 +1485,10 @@
         delete currentLimits[docName];
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await persistAndBroadcast(`تم حذف (${docName}) وتحديث صفحة الحجز.`);
+        await persistToLocalServer(
+            `تم حذف (${docName}) وتحديث صفحة الحجز.`,
+            `حذف دكتور ${docName} من ${specialty}`
+        );
     }
 
     function openAddClinicModal() {
@@ -1382,7 +1531,10 @@
         closeAddClinicModal();
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await persistAndBroadcast(`تمت إضافة عيادة (${clinicName}) وتسميعها بنجاح!`);
+        await persistToLocalServer(
+            `تمت إضافة عيادة (${clinicName}) وتسميعها بنجاح!`,
+            `إضافة عيادة ${clinicName}`
+        );
     }
 
     function goTopAndHome() {
@@ -1410,69 +1562,80 @@
 
     const PORTAL_USERS_KEY = 'ibn_sina_portal_users_v1';
     const PORTAL_SESSION_KEY = 'ibn_sina_portal_active_session_v1';
-    const DEFAULT_ADMIN_ACCOUNT = {
-        id: 'user_admin_default',
-        name: 'مدير النظام (الأدمن)',
-        username: 'admin',
-        password: '987',
-        role: 'admin',
-        permissions: ['bookings_count', 'schedule_manager', 'reception_booking']
-    };
+
+    async function hashPasswordSha256(plainPassword) {
+        const text = String(plainPassword || '');
+        if (!text) return '';
+        try {
+            if (window.crypto && window.crypto.subtle) {
+                const msgBuffer = new TextEncoder().encode(text);
+                const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        } catch (e) {}
+        return 'plain:' + text;
+    }
+
+    async function verifyUserPassword(userObj, inputPassword) {
+        const cleanInput = String(inputPassword || '');
+        if (!userObj || !cleanInput) return false;
+        const computedHash = await hashPasswordSha256(cleanInput);
+        if (userObj.passwordHash) {
+            if (userObj.passwordHash === computedHash) return true;
+            if (userObj.passwordHash === 'plain:' + cleanInput) return true;
+        }
+        if (userObj.password !== undefined && userObj.password !== null && String(userObj.password) !== '') {
+            return String(userObj.password) === cleanInput;
+        }
+        return false;
+    }
 
     function getPortalUsersCached() {
         try {
             const raw = localStorage.getItem(PORTAL_USERS_KEY);
             const arr = raw ? JSON.parse(raw) : [];
-            const list = Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
-            if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                list.unshift(DEFAULT_ADMIN_ACCOUNT);
-            }
-            return list;
+            return Array.isArray(arr) ? arr.filter(u => u && u.username) : [];
         } catch (e) {
-            return [DEFAULT_ADMIN_ACCOUNT];
+            return [];
         }
     }
 
-    async function refreshPortalUsersFromDb() {
-        const driveUsers = await fetchUsersFromDrive();
-        if (driveUsers) {
-            const list = driveUsers.filter(u => u && u.username);
-            if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                list.unshift(DEFAULT_ADMIN_ACCOUNT);
-            }
-            localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
-            return list;
-        }
-
+    async function refreshPortalUsersFromServer() {
         try {
-            const { data, error } = await supabaseClient
-                .from('clinic_settings')
-                .select('apologies_json')
-                .eq('id', SETTINGS_DOC_ID)
-                .maybeSingle();
-
-            if (!error && data && data.apologies_json && Array.isArray(data.apologies_json.__portal_users)) {
-                const list = data.apologies_json.__portal_users.filter(u => u && u.username);
-                if (!list.some(u => u.username.toLowerCase() === 'admin')) {
-                    list.unshift(DEFAULT_ADMIN_ACCOUNT);
+            const resp = await fetch(`${LOCAL_API_ENDPOINT}?action=get_users&t=${Date.now()}`, { cache: 'no-store' });
+            if (resp.ok) {
+                const res = await resp.json();
+                if (res && res.ok && Array.isArray(res.users)) {
+                    const list = res.users.filter(u => u && u.username);
+                    localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
+                    return list;
                 }
-                localStorage.setItem(PORTAL_USERS_KEY, JSON.stringify(list));
-                return list;
             }
         } catch (e) {}
         return getPortalUsersCached();
     }
 
-    function getCurrentPortalUser() {
+    function readRawSession() {
         try {
-            const raw = sessionStorage.getItem(PORTAL_SESSION_KEY);
-            if (!raw) return null;
-            const sess = JSON.parse(raw);
-            const users = getPortalUsersCached();
-            return users.find(u => u.id === sess.id || u.username === sess.username) || null;
-        } catch (e) {
-            return null;
-        }
+            const rawLocal = localStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawLocal) return JSON.parse(rawLocal);
+        } catch (e) {}
+        try {
+            const rawSession = sessionStorage.getItem(PORTAL_SESSION_KEY);
+            if (rawSession) return JSON.parse(rawSession);
+        } catch (e) {}
+        return null;
+    }
+
+    function getCurrentPortalUser() {
+        const sess = readRawSession();
+        if (!sess) return null;
+        const users = getPortalUsersCached();
+        return users.find(u =>
+            (sess.id && u.id === sess.id) ||
+            (sess.username && u.username && u.username.toLowerCase() === String(sess.username).toLowerCase())
+        ) || null;
     }
 
     function userHasPagePermission(user, permKey) {
@@ -1502,7 +1665,7 @@
             if (dashboard) dashboard.style.display = 'none';
             if (deniedBox) deniedBox.style.display = 'flex';
             if (deniedMsg) {
-                deniedMsg.textContent = `الحساب (${user.name} - ${user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة.`;
+                deniedMsg.textContent = `الحساب (${user.name || user.username}) لا يملك صلاحية الوصول إلى هذه الصفحة من إدارة الصلاحيات.`;
             }
             return { authenticated: true, allowed: false, user };
         }
@@ -1520,12 +1683,15 @@
         const p = (document.getElementById('loginPassword')?.value || '').trim();
         const errEl = document.getElementById('authError');
 
-        await refreshPortalUsersFromDb();
+        await refreshPortalUsersFromServer();
         const users = getPortalUsersCached();
-        const matched = users.find(item =>
-            item.username.toLowerCase() === u.toLowerCase() &&
-            String(item.password) === p
-        );
+        let matched = null;
+        for (const item of users) {
+            if (item.username.toLowerCase() === u.toLowerCase() && await verifyUserPassword(item, p)) {
+                matched = item;
+                break;
+            }
+        }
 
         if (!matched) {
             if (errEl) {
@@ -1543,43 +1709,45 @@
             return;
         }
 
-        sessionStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({
+        const payload = JSON.stringify({
             id: matched.id,
             username: matched.username
-        }));
+        });
+        localStorage.setItem(PORTAL_SESSION_KEY, payload);
+        sessionStorage.setItem(PORTAL_SESSION_KEY, payload);
         if (errEl) errEl.style.display = 'none';
         applyPageGuardUI(requiredPermKey);
+        renderAuditStrip();
         renderSpecialties();
         renderDoctorsForSpecialty();
-        await syncInitialFromSupabase();
+        await syncInitialFromLocalServer(true);
     }
 
     function logoutAuth(requiredPermKey) {
+        localStorage.removeItem(PORTAL_SESSION_KEY);
         sessionStorage.removeItem(PORTAL_SESSION_KEY);
         const pInput = document.getElementById('loginPassword');
         if (pInput) pInput.value = '';
         applyPageGuardUI(requiredPermKey);
     }
 
-    let isScheduleChannelSubscribed = false;
-    const scheduleChannel = supabaseClient
-        .channel('ibn_sina_schedule_sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'clinic_settings' }, async () => {
-            await syncInitialFromSupabase();
-        })
-        .subscribe((status) => {
-            isScheduleChannelSubscribed = (status === 'SUBSCRIBED');
-        });
-
     updateClock();
     setInterval(updateClock, 1000);
+    setInterval(() => {
+        const cur = getCurrentPortalUser();
+        if (cur && userHasPagePermission(cur, 'schedule_manager') && !isUserEditingForm()) {
+            syncInitialFromLocalServer(false);
+        }
+    }, 10000);
+
     (async function initScheduleManagerGuard() {
-        await refreshPortalUsersFromDb();
+        await refreshPortalUsersFromServer();
         const state = applyPageGuardUI('schedule_manager');
+        renderAuditStrip();
         if (state.authenticated && state.allowed) {
             renderSpecialties();
             renderDoctorsForSpecialty();
-            await syncInitialFromSupabase();
+            await syncInitialFromLocalServer(true);
         }
     })();
 </script>
